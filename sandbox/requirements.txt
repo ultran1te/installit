@@ -1,0 +1,4 @@
+# installit.mowalker.ai sandbox supervisor dependencies
+# Intentionally uses Python 3.12+ standard library only (asyncio, pty, ssl,
+# difflib, ipaddress, hashlib, etc.) for zero external runtime fragility and
+# instant compatibility across Python 3.12–3.14.

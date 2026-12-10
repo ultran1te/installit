@@ -1,0 +1,215 @@
+/*
+ * installit.mowalker.ai — Edge Precision (Dark) Design System
+ * True Neutral Charcoal · 1px Architectural Hairlines · Cloudflare Signal Orange
+ */
+
+:root {
+	/* Surfaces (4 disciplined luminance steps) */
+	--bg-canvas: #0b0c0e;
+	--bg-surface: #111315;
+	--bg-elevated: #171a1e;
+	--bg-active: #1f2329;
+	--bg-terminal: #08090b;
+
+	/* 1px Architectural Hairlines */
+	--border-subtle: #1e2126;
+	--border-default: #2a2e35;
+	--border-strong: #3a404a;
+
+	/* Typography */
+	--text-primary: #ecedee;
+	--text-secondary: #9ba1a6;
+	--text-muted: #687076;
+
+	/* Brand Accent (Cloudflare Signal Orange — surgical restraint) */
+	--accent: #f6821f;
+	--accent-hover: #ff9436;
+	--accent-pressed: #df6d0c;
+	--accent-ring: rgba(246, 130, 31, 0.28);
+	--accent-subtle: rgba(246, 130, 31, 0.1);
+
+	/* Desaturated Semantic Status Colors */
+	--status-clean: #34d399;
+	--status-clean-bg: rgba(16, 185, 129, 0.09);
+	--status-clean-border: rgba(16, 185, 129, 0.24);
+
+	--status-info: #60a5fa;
+	--status-info-bg: rgba(96, 165, 250, 0.09);
+	--status-info-border: rgba(96, 165, 250, 0.24);
+
+	--status-warn: #fbbf24;
+	--status-warn-bg: rgba(245, 158, 11, 0.09);
+	--status-warn-border: rgba(245, 158, 11, 0.25);
+
+	--status-danger: #f87171;
+	--status-danger-bg: rgba(239, 68, 68, 0.1);
+	--status-danger-border: rgba(239, 68, 68, 0.26);
+
+	/* Fonts */
+	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+	/* Geometry */
+	--radius-sm: 4px;
+	--radius-md: 6px;
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	height: 100%;
+	background-color: var(--bg-canvas);
+	color: var(--text-primary);
+	font-family: var(--font-sans);
+	font-size: 13px;
+	line-height: 1.5;
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+}
+
+code,
+pre,
+kbd,
+.mono {
+	font-family: var(--font-mono);
+}
+
+.tabular {
+	font-variant-numeric: tabular-nums;
+}
+
+button,
+input,
+textarea,
+select {
+	font: inherit;
+	color: inherit;
+}
+
+button {
+	cursor: pointer;
+}
+
+button:disabled {
+	cursor: not-allowed;
+	opacity: 0.45;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+a:focus-visible {
+	outline: 2px solid var(--accent-ring);
+	outline-offset: 1px;
+}
+
+a {
+	color: var(--accent);
+	text-decoration: none;
+}
+
+a:hover {
+	text-decoration: underline;
+}
+
+/* Restrained dark scrollbars */
+::-webkit-scrollbar {
+	width: 7px;
+	height: 7px;
+}
+
+::-webkit-scrollbar-track {
+	background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+	background: var(--border-default);
+	border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+	background: var(--border-strong);
+}
+
+/* Compact status dots & restrained inline tags */
+.status-dot {
+	display: inline-block;
+	width: 6px;
+	height: 6px;
+	border-radius: 50%;
+	flex-shrink: 0;
+	background: var(--text-muted);
+}
+
+.status-dot.clean {
+	background: var(--status-clean);
+}
+
+.status-dot.info {
+	background: var(--status-info);
+}
+
+.status-dot.warn {
+	background: var(--status-warn);
+}
+
+.status-dot.danger {
+	background: var(--status-danger);
+}
+
+.status-dot.accent {
+	background: var(--accent);
+}
+
+.tag {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	padding: 1px 6px;
+	border-radius: var(--radius-sm);
+	font-size: 11px;
+	font-weight: 500;
+	line-height: 1.45;
+	border: 1px solid var(--border-default);
+	background: var(--bg-elevated);
+	color: var(--text-secondary);
+	white-space: nowrap;
+}
+
+.tag-clean {
+	background: var(--status-clean-bg);
+	border-color: var(--status-clean-border);
+	color: var(--status-clean);
+}
+
+.tag-info {
+	background: var(--status-info-bg);
+	border-color: var(--status-info-border);
+	color: var(--status-info);
+}
+
+.tag-warn {
+	background: var(--status-warn-bg);
+	border-color: var(--status-warn-border);
+	color: var(--status-warn);
+}
+
+.tag-danger {
+	background: var(--status-danger-bg);
+	border-color: var(--status-danger-border);
+	color: var(--status-danger);
+}
+
+.tag-accent {
+	background: var(--accent-subtle);
+	border-color: rgba(246, 130, 31, 0.32);
+	color: var(--accent);
+}

