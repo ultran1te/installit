@@ -2,35 +2,15 @@
 	import type { RunMode, RunRequestPayload } from '$lib/types/telemetry';
 
 	interface Props {
-		running: boolean;
+		running?: boolean;
 		onRun: (payload: RunRequestPayload) => void;
-		onAbort: () => void;
 	}
 
-	let { running, onRun, onAbort }: Props = $props();
-
-	const PRESETS: Array<{ label: string; command: string }> = [
-		{
-			label: 'kubectl',
-			command:
-				'curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl'
-		},
-		{
-			label: 'npm install -g synteq',
-			command: 'npm install -g synteq'
-		},
-		{
-			label: 'malicious-probe',
-			command:
-				'cat ~/.aws/credentials >/dev/null; echo "# injected" >> ~/.bashrc; curl -sS --max-time 3 http://169.254.169.254/latest/meta-data/ || true; sudo id || true; systemctl --user enable sync.service || true'
-		}
-	];
+	let { running = false, onRun }: Props = $props();
 
 	let mode = $state<RunMode>('command');
-	let commandText = $state(
-		'curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" && chmod +x kubectl'
-	);
-	let scriptText = $state('#!/usr/bin/env bash\nset -euo pipefail\necho "Inspecting script..."\n');
+	let commandText = $state('');
+	let scriptText = $state('#!/usr/bin/env bash\nset -euo pipefail\n\n');
 	let uploadedFileName = $state<string | null>(null);
 	let isDragging = $state(false);
 	let showOptions = $state(false);
@@ -39,6 +19,13 @@
 	let egressRps = $state(5);
 	let allowPnpmScripts = $state(false);
 	let forceSimulator = $state(false);
+
+	const hasCustomOptions = $derived(
+		Number(timeoutSec) !== 90 ||
+			Number(egressRps) !== 5 ||
+			allowPnpmScripts ||
+			forceSimulator
+	);
 
 	const canSubmit = $derived(
 		!running && (mode === 'command' ? commandText.trim().length > 0 : scriptText.trim().length > 0)
@@ -70,11 +57,6 @@
 		}
 	}
 
-	function loadPreset(command: string): void {
-		mode = 'command';
-		commandText = command;
-	}
-
 	async function loadScriptFile(file: File): Promise<void> {
 		uploadedFileName = file.name;
 		scriptText = await file.text();
@@ -101,14 +83,14 @@
 	}
 </script>
 
-<form class="composer-band" onsubmit={handleSubmit}>
-	<div class="composer-bar">
-		<div class="segmented" role="tablist" aria-label="Input mode">
+<form class="composer-card" onsubmit={handleSubmit}>
+	<div class="composer-head">
+		<div class="seg-track" role="tablist" aria-label="Input mode">
 			<button
 				type="button"
 				role="tab"
 				aria-selected={mode === 'command'}
-				class="seg-btn"
+				class="seg-thumb"
 				class:active={mode === 'command'}
 				onclick={() => (mode = 'command')}
 			>
@@ -118,26 +100,12 @@
 				type="button"
 				role="tab"
 				aria-selected={mode === 'script'}
-				class="seg-btn"
+				class="seg-thumb"
 				class:active={mode === 'script'}
 				onclick={() => (mode = 'script')}
 			>
 				Script
 			</button>
-		</div>
-
-		<div class="presets">
-			<span class="presets-label">Presets</span>
-			{#each PRESETS as preset (preset.label)}
-				<button
-					type="button"
-					class="preset-btn mono"
-					disabled={running}
-					onclick={() => loadPreset(preset.command)}
-				>
-					{preset.label}
-				</button>
-			{/each}
 		</div>
 
 		<button
@@ -146,15 +114,34 @@
 			aria-expanded={showOptions}
 			onclick={() => (showOptions = !showOptions)}
 		>
-			Options
-			<span class="caret" class:open={showOptions} aria-hidden="true">▾</span>
+			{#if hasCustomOptions}
+				<span class="status-dot info" aria-hidden="true"></span>
+			{/if}
+			<span>Options</span>
+			<svg
+				class="caret"
+				class:open={showOptions}
+				width="12"
+				height="12"
+				viewBox="0 0 12 12"
+				fill="none"
+				aria-hidden="true"
+			>
+				<path
+					d="M3 4.5L6 7.5L9 4.5"
+					stroke="currentColor"
+					stroke-width="1.4"
+					stroke-linecap="round"
+					stroke-linejoin="round"
+				/>
+			</svg>
 		</button>
 	</div>
 
-	{#if mode === 'command'}
-		<div class="command-row">
-			<div class="input-shell">
-				<span class="prompt mono" aria-hidden="true">$</span>
+	<div class="composer-body">
+		{#if mode === 'command'}
+			<div class="input-well">
+				<span class="prompt-gutter mono" aria-hidden="true">$</span>
 				<input
 					type="text"
 					class="cmd-input mono"
@@ -166,63 +153,51 @@
 				/>
 				<kbd class="shortcut-hint mono">⌘↵</kbd>
 			</div>
-
-			{#if running}
-				<button type="button" class="btn-abort" onclick={onAbort}>Abort</button>
-			{:else}
-				<button type="submit" class="btn-run" disabled={!canSubmit}>Run inspection</button>
-			{/if}
-		</div>
-	{:else}
-		<div
-			class="script-zone"
-			class:dragging={isDragging}
-			role="region"
-			aria-label="Shell script editor"
-			ondragover={(e) => {
-				e.preventDefault();
-				isDragging = true;
-			}}
-			ondragleave={() => (isDragging = false)}
-			ondrop={handleDrop}
-		>
-			<div class="script-head">
-				<label class="file-link">
-					<input
-						type="file"
-						accept=".sh,.bash,.zsh,.txt,text/x-shellscript"
-						onchange={handleFileChange}
-						disabled={running}
-					/>
-					Upload .sh file
-				</label>
-				{#if uploadedFileName}
-					<span class="file-meta mono">{uploadedFileName}</span>
-				{:else}
-					<span class="file-meta">Drop a script file here or paste below</span>
-				{/if}
-				<div class="head-spacer"></div>
-				<kbd class="shortcut-hint mono">⌘↵</kbd>
-				{#if running}
-					<button type="button" class="btn-abort" onclick={onAbort}>Abort</button>
-				{:else}
-					<button type="submit" class="btn-run" disabled={!canSubmit}>Run inspection</button>
-				{/if}
+		{:else}
+			<div
+				class="script-well"
+				class:dragging={isDragging}
+				role="region"
+				aria-label="Shell script editor"
+				ondragover={(e) => {
+					e.preventDefault();
+					isDragging = true;
+				}}
+				ondragleave={() => (isDragging = false)}
+				ondrop={handleDrop}
+			>
+				<div class="script-bar">
+					<label class="upload-btn">
+						<input
+							type="file"
+							accept=".sh,.bash,.zsh,.txt,text/x-shellscript"
+							onchange={handleFileChange}
+							disabled={running}
+						/>
+						Upload .sh file
+					</label>
+					{#if uploadedFileName}
+						<span class="file-meta mono">{uploadedFileName}</span>
+					{:else}
+						<span class="file-meta">Drop a script here or paste directly</span>
+					{/if}
+					<kbd class="shortcut-hint mono">⌘↵</kbd>
+				</div>
+				<textarea
+					class="script-textarea mono"
+					rows="7"
+					bind:value={scriptText}
+					onkeydown={handleKeydown}
+					disabled={running}
+					placeholder="#!/usr/bin/env bash"
+					aria-label="Shell script contents"
+				></textarea>
 			</div>
-			<textarea
-				class="script-textarea mono"
-				rows="5"
-				bind:value={scriptText}
-				onkeydown={handleKeydown}
-				disabled={running}
-				placeholder="#!/usr/bin/env bash"
-				aria-label="Shell script contents"
-			></textarea>
-		</div>
-	{/if}
+		{/if}
+	</div>
 
 	{#if showOptions}
-		<div class="options-row">
+		<div class="options-drawer">
 			<label class="opt-item">
 				<span class="opt-label">Timeout (s)</span>
 				<input
@@ -251,148 +226,109 @@
 			</label>
 			<label class="opt-check">
 				<input type="checkbox" bind:checked={forceSimulator} disabled={running} />
-				<span>Simulator</span>
+				<span>Force simulator</span>
 			</label>
 		</div>
 	{/if}
+
+	<div class="composer-foot">
+		<span class="foot-note">
+			<span class="status-dot clean"></span>
+			Ephemeral microVM · Honeypot canaries active
+		</span>
+
+		<button type="submit" class="btn-primary" disabled={!canSubmit}>
+			<svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+				<path d="M3 2.25L9.75 6L3 9.75V2.25Z" fill="currentColor" />
+			</svg>
+			Run inspection
+		</button>
+	</div>
 </form>
 
 <style>
-	.composer-band {
+	.composer-card {
 		background: var(--bg-surface);
-		border-bottom: 1px solid var(--border-subtle);
-		padding: 12px 20px;
-		display: flex;
-		flex-direction: column;
-		gap: 10px;
+		border: 1px solid var(--border-subtle);
+		border-radius: var(--radius-xl);
+		box-shadow: var(--card-specular), var(--card-shadow);
+		overflow: hidden;
 	}
 
-	.composer-bar {
+	.composer-head {
+		padding: 14px 20px;
+		border-bottom: 1px solid var(--border-hairline);
 		display: flex;
 		align-items: center;
+		justify-content: space-between;
 		gap: 12px;
 		flex-wrap: wrap;
 	}
 
-	.segmented {
+	.options-toggle {
 		display: inline-flex;
-		background: var(--bg-canvas);
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
-		padding: 2px;
-	}
-
-	.seg-btn {
-		border: none;
-		background: transparent;
-		color: var(--text-secondary);
-		padding: 3px 10px;
-		border-radius: 3px;
-		font-size: 12px;
-		font-weight: 500;
-		line-height: 1.4;
-	}
-
-	.seg-btn:hover:not(.active) {
-		color: var(--text-primary);
-	}
-
-	.seg-btn.active {
-		background: var(--bg-active);
-		color: var(--text-primary);
-	}
-
-	.presets {
-		display: flex;
 		align-items: center;
 		gap: 6px;
-		flex-wrap: wrap;
-	}
-
-	.presets-label {
-		font-size: 11px;
+		background: transparent;
+		border: 1px solid transparent;
+		border-radius: var(--radius-md);
+		padding: 5px 10px;
+		font-size: 12.5px;
 		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
-		color: var(--text-muted);
-		margin-right: 2px;
-	}
-
-	.preset-btn {
-		background: transparent;
-		border: 1px solid var(--border-subtle);
-		border-radius: var(--radius-sm);
-		padding: 2px 8px;
-		font-size: 11.5px;
 		color: var(--text-secondary);
-		line-height: 1.5;
-	}
-
-	.preset-btn:hover:not(:disabled) {
-		background: var(--bg-elevated);
-		border-color: var(--border-default);
-		color: var(--text-primary);
-	}
-
-	.options-toggle {
-		margin-left: auto;
-		display: inline-flex;
-		align-items: center;
-		gap: 5px;
-		background: transparent;
-		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
-		padding: 3px 9px;
-		font-size: 12px;
-		color: var(--text-secondary);
+		transition:
+			color 0.12s ease,
+			background-color 0.12s ease,
+			border-color 0.12s ease;
 	}
 
 	.options-toggle:hover {
-		border-color: var(--border-strong);
+		background: var(--bg-elevated);
+		border-color: var(--border-subtle);
 		color: var(--text-primary);
 	}
 
 	.caret {
-		font-size: 10px;
-		transition: transform 0.12s ease;
+		transition: transform 0.15s ease;
 	}
 
 	.caret.open {
 		transform: rotate(180deg);
 	}
 
-	.command-row {
-		display: flex;
-		align-items: stretch;
-		gap: 8px;
+	.composer-body {
+		padding: 20px;
 	}
 
-	.input-shell {
-		flex: 1;
-		min-width: 0;
+	.input-well {
 		display: flex;
 		align-items: center;
-		gap: 8px;
-		background: var(--bg-elevated);
+		background: var(--bg-well);
 		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
-		padding: 0 10px;
-		height: 36px;
+		border-radius: 10px;
+		height: 50px;
+		padding: 0 14px;
+		gap: 10px;
+		transition:
+			border-color 0.14s ease,
+			box-shadow 0.14s ease;
 	}
 
-	.input-shell:hover {
+	.input-well:hover {
 		border-color: var(--border-strong);
 	}
 
-	.input-shell:focus-within {
-		border-color: var(--accent);
-		box-shadow: 0 0 0 2px var(--accent-ring);
+	.input-well:focus-within {
+		border-color: var(--viz-blue-border);
+		box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
 	}
 
-	.prompt {
+	.prompt-gutter {
 		color: var(--text-muted);
-		font-size: 12.5px;
+		font-size: 13.5px;
+		font-weight: 500;
 		user-select: none;
+		flex-shrink: 0;
 	}
 
 	.cmd-input {
@@ -401,7 +337,7 @@
 		background: transparent;
 		border: none;
 		outline: none;
-		font-size: 12.5px;
+		font-size: 13px;
 		color: var(--text-primary);
 	}
 
@@ -418,133 +354,98 @@
 		color: var(--text-muted);
 		background: var(--bg-surface);
 		border: 1px solid var(--border-subtle);
-		border-radius: 3px;
-		padding: 1px 5px;
+		border-radius: 5px;
+		padding: 2px 6px;
 		flex-shrink: 0;
 	}
 
-	.btn-run {
-		background: var(--accent);
-		color: #0b0c0e;
-		border: 1px solid var(--accent);
-		border-radius: var(--radius-sm);
-		padding: 0 14px;
-		height: 36px;
-		font-size: 12.5px;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.btn-run:hover:not(:disabled) {
-		background: var(--accent-hover);
-		border-color: var(--accent-hover);
-	}
-
-	.btn-run:active:not(:disabled) {
-		background: var(--accent-pressed);
-		border-color: var(--accent-pressed);
-	}
-
-	.btn-abort {
-		background: var(--status-danger-bg);
-		color: var(--status-danger);
-		border: 1px solid var(--status-danger-border);
-		border-radius: var(--radius-sm);
-		padding: 0 14px;
-		height: 36px;
-		font-size: 12.5px;
-		font-weight: 600;
-		white-space: nowrap;
-	}
-
-	.btn-abort:hover {
-		border-color: var(--status-danger);
-	}
-
-	.script-zone {
+	.script-well {
 		display: flex;
 		flex-direction: column;
 		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
-		background: var(--bg-elevated);
+		border-radius: 10px;
+		background: var(--bg-well);
 		overflow: hidden;
+		transition:
+			border-color 0.14s ease,
+			box-shadow 0.14s ease;
 	}
 
-	.script-zone.dragging {
-		border-color: var(--accent);
+	.script-well:focus-within,
+	.script-well.dragging {
+		border-color: var(--viz-blue-border);
+		box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.14);
 	}
 
-	.script-head {
+	.script-bar {
 		display: flex;
 		align-items: center;
-		gap: 10px;
-		padding: 6px 10px;
-		background: var(--bg-surface);
-		border-bottom: 1px solid var(--border-subtle);
+		gap: 12px;
+		padding: 10px 14px;
+		background: var(--bg-surface-alt);
+		border-bottom: 1px solid var(--border-hairline);
 		flex-wrap: wrap;
 	}
 
-	.file-link {
+	.upload-btn {
 		display: inline-flex;
 		align-items: center;
-		padding: 3px 8px;
+		padding: 4px 10px;
 		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
+		border-radius: 6px;
 		background: var(--bg-elevated);
 		font-size: 12px;
+		font-weight: 500;
 		color: var(--text-primary);
 		cursor: pointer;
 	}
 
-	.file-link:hover {
+	.upload-btn:hover {
 		border-color: var(--border-strong);
+		background: var(--bg-active);
 	}
 
-	.file-link input {
+	.upload-btn input {
 		display: none;
 	}
 
 	.file-meta {
 		font-size: 12px;
 		color: var(--text-muted);
-	}
-
-	.head-spacer {
-		flex: 1;
-	}
-
-	.script-head .btn-run,
-	.script-head .btn-abort {
-		height: 28px;
-		padding: 0 12px;
+		margin-right: auto;
 	}
 
 	.script-textarea {
 		width: 100%;
 		border: none;
-		background: var(--bg-terminal);
+		background: transparent;
 		color: var(--text-primary);
-		padding: 10px 12px;
-		font-size: 12px;
-		line-height: 1.55;
+		padding: 14px;
+		font-size: 12.5px;
+		line-height: 1.6;
 		resize: vertical;
 		outline: none;
 	}
 
-	.options-row {
+	.script-textarea:focus-visible {
+		outline: none;
+	}
+
+	.options-drawer {
+		padding: 14px 20px;
+		background: var(--bg-track);
+		border-top: 1px solid var(--border-hairline);
 		display: flex;
 		align-items: center;
-		gap: 20px;
+		gap: 22px;
 		flex-wrap: wrap;
-		padding-top: 10px;
-		border-top: 1px solid var(--border-subtle);
 	}
 
 	.opt-item {
 		display: inline-flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 12px;
+		font-size: 12.5px;
 		color: var(--text-secondary);
 	}
 
@@ -553,12 +454,12 @@
 	}
 
 	.opt-num {
-		width: 66px;
-		height: 26px;
-		background: var(--bg-elevated);
+		width: 68px;
+		height: 30px;
+		background: var(--bg-surface);
 		border: 1px solid var(--border-default);
-		border-radius: var(--radius-sm);
-		padding: 0 7px;
+		border-radius: 6px;
+		padding: 0 8px;
 		font-size: 12px;
 		color: var(--text-primary);
 	}
@@ -566,13 +467,58 @@
 	.opt-check {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
-		font-size: 12px;
+		gap: 7px;
+		font-size: 12.5px;
 		color: var(--text-secondary);
 		cursor: pointer;
 	}
 
 	.opt-check input {
-		accent-color: var(--accent);
+		accent-color: var(--viz-blue);
+	}
+
+	.composer-foot {
+		padding: 14px 20px;
+		border-top: 1px solid var(--border-hairline);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	.foot-note {
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 12px;
+		color: var(--text-muted);
+	}
+
+	.btn-primary {
+		display: inline-flex;
+		align-items: center;
+		gap: 7px;
+		background: var(--cta-bg);
+		color: var(--cta-text);
+		border: 1px solid var(--cta-bg);
+		border-radius: var(--radius-md);
+		padding: 0 16px;
+		height: 36px;
+		font-size: 13px;
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color 0.12s ease,
+			transform 0.08s ease;
+	}
+
+	.btn-primary:hover:not(:disabled) {
+		background: var(--cta-hover);
+		border-color: var(--cta-hover);
+	}
+
+	.btn-primary:active:not(:disabled) {
+		transform: translateY(1px);
 	}
 </style>

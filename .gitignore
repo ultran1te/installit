@@ -2,6 +2,7 @@
 .env
 .env.*
 !.env.example
+web/.env
 
 # Python
 __pycache__/
@@ -13,10 +14,17 @@ venv/
 
 # Node / SvelteKit
 node_modules/
+web/node_modules/
 .svelte-kit/
+web/.svelte-kit/
 build/
+web/build/
 dist/
 .vite/
+
+# Go / build artifacts
+*.out
+*.test
 
 # OS / Editor
 .DS_Store

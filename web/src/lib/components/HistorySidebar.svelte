@@ -4,6 +4,9 @@
 	interface Props {
 		runs: SavedRunRecord[];
 		selectedRunId: string | null;
+		isNewView: boolean;
+		disabled?: boolean;
+		onNewInspection: () => void;
 		onSelect: (record: SavedRunRecord) => void;
 		onExport: (record: SavedRunRecord) => void;
 		onDelete: (runId: string) => void;
@@ -11,9 +14,20 @@
 		onImport: (file: File) => void;
 	}
 
-	let { runs, selectedRunId, onSelect, onExport, onDelete, onClearAll, onImport }: Props = $props();
+	let {
+		runs,
+		selectedRunId,
+		isNewView,
+		disabled = false,
+		onNewInspection,
+		onSelect,
+		onExport,
+		onDelete,
+		onClearAll,
+		onImport
+	}: Props = $props();
 
-	function dotTone(verdict: SavedRunRecord['verdict']): string {
+	function toneFor(verdict: SavedRunRecord['verdict']): 'clean' | 'info' | 'warn' | 'danger' | '' {
 		switch (verdict) {
 			case 'CLEAN':
 				return 'clean';
@@ -53,64 +67,102 @@
 </script>
 
 <aside class="history-rail" aria-label="Inspection history">
-	<div class="rail-header">
-		<span class="rail-title">History</span>
-		<div class="rail-actions">
-			<label class="text-action" title="Import run JSON">
-				<input type="file" accept=".json,application/json" onchange={handleImportInput} />
-				Import
-			</label>
-			{#if runs.length > 0}
-				<button type="button" class="text-action danger" onclick={onClearAll}>Clear</button>
-			{/if}
-		</div>
+	<div class="rail-top">
+		<button
+			type="button"
+			class="new-btn"
+			class:active={isNewView}
+			{disabled}
+			onclick={onNewInspection}
+		>
+			<svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+				<path
+					d="M6.5 2V11M2 6.5H11"
+					stroke="currentColor"
+					stroke-width="1.6"
+					stroke-linecap="round"
+				/>
+			</svg>
+			<span>New inspection</span>
+		</button>
 	</div>
 
-	{#if runs.length === 0}
-		<div class="rail-empty">
-			No saved runs. Completed inspections are stored locally in IndexedDB.
-		</div>
-	{:else}
-		<ul class="run-list">
-			{#each runs as rec (rec.runId)}
-				<li class="run-row" class:selected={selectedRunId === rec.runId}>
-					<button type="button" class="row-select" onclick={() => onSelect(rec)}>
-						<div class="row-line-1">
-							<span class={`status-dot ${dotTone(rec.verdict)}`}></span>
-							<span class="row-cmd mono">{rec.input}</span>
-						</div>
-						<div class="row-line-2">
-							<span class="row-time tabular">{formatRelative(rec.savedAt)}</span>
-							{#if rec.score !== null}
-								<span class="row-score mono tabular">{rec.score}/100</span>
-							{:else}
-								<span class="row-score mono">{rec.verdict}</span>
-							{/if}
-						</div>
-					</button>
-					<div class="row-hover-actions">
+	<div class="rail-section-label">
+		<span>Recent</span>
+		{#if runs.length > 0}
+			<span class="rail-count mono tabular">{runs.length}</span>
+		{/if}
+	</div>
+
+	<div class="rail-scroll">
+		{#if runs.length === 0}
+			<div class="rail-empty">
+				Completed inspections are saved locally in your browser.
+			</div>
+		{:else}
+			<ul class="run-list">
+				{#each runs as rec (rec.runId)}
+					{@const isSelected = !isNewView && selectedRunId === rec.runId}
+					{@const tone = toneFor(rec.verdict)}
+					<li class="run-row" class:selected={isSelected}>
 						<button
 							type="button"
-							class="hover-btn"
-							title="Export JSON"
-							onclick={() => onExport(rec)}
+							class="row-select"
+							{disabled}
+							onclick={() => onSelect(rec)}
 						>
-							JSON
+							<div class="row-line-1">
+								<span class={`status-dot ${tone}`}></span>
+								<span class="row-cmd mono">{rec.input}</span>
+							</div>
+							<div class="row-line-2">
+								<span class="row-time tabular">{formatRelative(rec.savedAt)}</span>
+								{#if rec.score !== null}
+									<span class={`row-score mono tabular ${tone ? `score-${tone}` : ''}`}>
+										{rec.score}/100
+									</span>
+								{:else}
+									<span class="row-score mono">{rec.verdict.toLowerCase()}</span>
+								{/if}
+							</div>
 						</button>
-						<button
-							type="button"
-							class="hover-btn danger"
-							title="Delete run"
-							aria-label="Delete run"
-							onclick={() => onDelete(rec.runId)}
-						>
-							×
-						</button>
-					</div>
-				</li>
-			{/each}
-		</ul>
-	{/if}
+
+						<div class="row-hover-actions">
+							<button
+								type="button"
+								class="hover-btn"
+								title="Export run JSON"
+								onclick={() => onExport(rec)}
+							>
+								Export
+							</button>
+							<button
+								type="button"
+								class="hover-btn danger"
+								title="Delete run"
+								aria-label="Delete run"
+								onclick={() => onDelete(rec.runId)}
+							>
+								×
+							</button>
+						</div>
+					</li>
+				{/each}
+			</ul>
+		{/if}
+	</div>
+
+	<div class="rail-footer">
+		<label class="footer-action" title="Import a previously exported run JSON">
+			<input type="file" accept=".json,application/json" onchange={handleImportInput} />
+			Import JSON
+		</label>
+		{#if runs.length > 0}
+			<button type="button" class="footer-action danger" {disabled} onclick={onClearAll}>
+				Clear
+			</button>
+		{/if}
+	</div>
 </aside>
 
 <style>
@@ -118,90 +170,114 @@
 		height: 100%;
 		display: flex;
 		flex-direction: column;
-		background: var(--bg-surface);
+		background: var(--bg-chrome);
 		overflow: hidden;
 	}
 
-	.rail-header {
-		height: 40px;
-		padding: 0 14px;
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		border-bottom: 1px solid var(--border-subtle);
+	.rail-top {
+		padding: 14px 12px 12px;
 		flex-shrink: 0;
 	}
 
-	.rail-title {
-		font-size: 11px;
+	.new-btn {
+		width: 100%;
+		height: 36px;
+		padding: 0 12px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 7px;
+		border-radius: var(--radius-md);
+		background: var(--bg-elevated);
+		border: 1px solid var(--border-default);
+		box-shadow: var(--card-specular);
+		font-size: 13px;
 		font-weight: 500;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
+		color: var(--text-primary);
+		transition:
+			background-color 0.14s ease,
+			border-color 0.14s ease;
+	}
+
+	.new-btn:hover:not(:disabled) {
+		background: var(--bg-active);
+		border-color: var(--border-strong);
+	}
+
+	.new-btn.active {
+		background: var(--cta-bg);
+		border-color: var(--cta-bg);
+		color: var(--cta-text);
+		font-weight: 600;
+	}
+
+	.new-btn.active:hover:not(:disabled) {
+		background: var(--cta-hover);
+	}
+
+	.rail-section-label {
+		padding: 8px 14px 8px;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		font-size: 11.5px;
+		font-weight: 500;
+		color: var(--text-muted);
+		flex-shrink: 0;
+	}
+
+	.rail-count {
+		font-size: 11px;
 		color: var(--text-muted);
 	}
 
-	.rail-actions {
-		display: flex;
-		align-items: center;
-		gap: 10px;
-	}
-
-	.text-action {
-		background: transparent;
-		border: none;
-		padding: 0;
-		font-size: 11.5px;
-		color: var(--text-secondary);
-		cursor: pointer;
-	}
-
-	.text-action input {
-		display: none;
-	}
-
-	.text-action:hover {
-		color: var(--text-primary);
-	}
-
-	.text-action.danger:hover {
-		color: var(--status-danger);
+	.rail-scroll {
+		flex: 1;
+		min-height: 0;
+		overflow-y: auto;
+		padding: 0 8px 12px;
 	}
 
 	.rail-empty {
-		padding: 18px 14px;
+		padding: 12px 8px;
 		font-size: 12px;
 		color: var(--text-muted);
-		line-height: 1.5;
+		line-height: 1.55;
 	}
 
 	.run-list {
 		list-style: none;
 		margin: 0;
 		padding: 0;
-		overflow-y: auto;
-		flex: 1;
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
 	}
 
 	.run-row {
 		position: relative;
-		border-bottom: 1px solid var(--border-subtle);
-		border-left: 2px solid transparent;
+		border-radius: var(--radius-md);
+		border: 1px solid transparent;
+		transition:
+			background-color 0.12s ease,
+			border-color 0.12s ease;
 	}
 
 	.run-row:hover {
-		background: var(--bg-elevated);
+		background: var(--bg-surface);
 	}
 
 	.run-row.selected {
-		background: var(--bg-active);
-		border-left-color: var(--accent);
+		background: var(--bg-elevated);
+		border-color: var(--border-subtle);
+		box-shadow: var(--card-specular);
 	}
 
 	.row-select {
 		width: 100%;
 		background: transparent;
 		border: none;
-		padding: 9px 12px 9px 10px;
+		padding: 9px 10px;
 		text-align: left;
 		display: flex;
 		flex-direction: column;
@@ -211,7 +287,7 @@
 	.row-line-1 {
 		display: flex;
 		align-items: center;
-		gap: 7px;
+		gap: 8px;
 		min-width: 0;
 	}
 
@@ -228,24 +304,45 @@
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		padding-left: 13px;
+		padding-left: 15px;
 		font-size: 11px;
 		color: var(--text-muted);
 	}
 
+	.row-score {
+		font-size: 11px;
+		font-weight: 500;
+	}
+
+	.score-clean {
+		color: var(--viz-emerald);
+	}
+
+	.score-info {
+		color: var(--viz-blue);
+	}
+
+	.score-warn {
+		color: var(--viz-amber);
+	}
+
+	.score-danger {
+		color: var(--viz-rose);
+	}
+
 	.row-hover-actions {
 		position: absolute;
-		right: 8px;
+		right: 6px;
 		bottom: 6px;
 		display: none;
 		align-items: center;
 		gap: 4px;
-		background: var(--bg-elevated);
+		background: var(--bg-surface);
 		padding-left: 6px;
 	}
 
 	.run-row.selected .row-hover-actions {
-		background: var(--bg-active);
+		background: var(--bg-elevated);
 	}
 
 	.run-row:hover .row-hover-actions,
@@ -254,13 +351,13 @@
 	}
 
 	.hover-btn {
-		background: var(--bg-surface);
+		background: var(--bg-track);
 		border: 1px solid var(--border-default);
-		border-radius: 3px;
-		padding: 1px 5px;
-		font-size: 10.5px;
+		border-radius: 5px;
+		padding: 1px 7px;
+		font-size: 11px;
 		color: var(--text-secondary);
-		line-height: 1.4;
+		line-height: 1.45;
 	}
 
 	.hover-btn:hover {
@@ -269,7 +366,38 @@
 	}
 
 	.hover-btn.danger:hover {
-		color: var(--status-danger);
-		border-color: var(--status-danger-border);
+		color: var(--viz-rose);
+		border-color: var(--viz-rose-border);
+	}
+
+	.rail-footer {
+		padding: 12px 14px;
+		border-top: 1px solid var(--border-hairline);
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 12px;
+		flex-shrink: 0;
+	}
+
+	.footer-action {
+		background: transparent;
+		border: none;
+		padding: 0;
+		font-size: 12px;
+		color: var(--text-muted);
+		cursor: pointer;
+	}
+
+	.footer-action input {
+		display: none;
+	}
+
+	.footer-action:hover:not(:disabled) {
+		color: var(--text-primary);
+	}
+
+	.footer-action.danger:hover:not(:disabled) {
+		color: var(--viz-rose);
 	}
 </style>

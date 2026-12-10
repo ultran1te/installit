@@ -1,57 +1,73 @@
 /*
- * installit.mowalker.ai — Edge Precision (Dark) Design System
- * True Neutral Charcoal · 1px Architectural Hairlines · Cloudflare Signal Orange
+ * installit.mowalker.ai — Warm-Graphite Precision Observability Design System
+ * Neutral Graphite Surfaces · Soft Rounded Geometry · Jewel-Tone Data Viz · Sentence Case
  */
 
 :root {
-	/* Surfaces (4 disciplined luminance steps) */
-	--bg-canvas: #0b0c0e;
-	--bg-surface: #111315;
-	--bg-elevated: #171a1e;
-	--bg-active: #1f2329;
-	--bg-terminal: #08090b;
+	/* Warm Neutral Graphite Surface Ladder */
+	--bg-canvas: #111113;
+	--bg-chrome: #131316;
+	--bg-surface: #18181b;
+	--bg-surface-alt: #1a1a1d;
+	--bg-elevated: #1f1f23;
+	--bg-active: #27272b;
+	--bg-popover: #222226;
+	--bg-well: #111113;
+	--bg-track: #121214;
 
-	/* 1px Architectural Hairlines */
-	--border-subtle: #1e2126;
-	--border-default: #2a2e35;
-	--border-strong: #3a404a;
+	/* Ultra-Subtle Borders & Tactile Top Specular */
+	--border-hairline: rgba(255, 255, 255, 0.055);
+	--border-subtle: rgba(255, 255, 255, 0.075);
+	--border-default: rgba(255, 255, 255, 0.1);
+	--border-strong: rgba(255, 255, 255, 0.16);
 
-	/* Typography */
-	--text-primary: #ecedee;
-	--text-secondary: #9ba1a6;
-	--text-muted: #687076;
+	--card-specular: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	--card-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+	--popover-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), 0 0 0 1px rgba(255, 255, 255, 0.08);
 
-	/* Brand Accent (Cloudflare Signal Orange — surgical restraint) */
-	--accent: #f6821f;
-	--accent-hover: #ff9436;
-	--accent-pressed: #df6d0c;
-	--accent-ring: rgba(246, 130, 31, 0.28);
-	--accent-subtle: rgba(246, 130, 31, 0.1);
+	/* Typography Ink */
+	--text-primary: #f4f4f5;
+	--text-secondary: #a1a1aa;
+	--text-muted: #71717a;
 
-	/* Desaturated Semantic Status Colors */
-	--status-clean: #34d399;
-	--status-clean-bg: rgba(16, 185, 129, 0.09);
-	--status-clean-border: rgba(16, 185, 129, 0.24);
+	/* Crisp High-Contrast Primary Action */
+	--cta-bg: #fafafa;
+	--cta-hover: #e4e4e7;
+	--cta-text: #09090b;
+	--focus-ring: rgba(96, 165, 250, 0.35);
 
-	--status-info: #60a5fa;
-	--status-info-bg: rgba(96, 165, 250, 0.09);
-	--status-info-border: rgba(96, 165, 250, 0.24);
+	/* Jewel-Tone Data-Viz Palette (Refined, Non-Neon on Warm Graphite) */
+	--viz-emerald: #22c55e;
+	--viz-emerald-bg: rgba(34, 197, 94, 0.12);
+	--viz-emerald-border: rgba(34, 197, 94, 0.24);
 
-	--status-warn: #fbbf24;
-	--status-warn-bg: rgba(245, 158, 11, 0.09);
-	--status-warn-border: rgba(245, 158, 11, 0.25);
+	--viz-blue: #60a5fa;
+	--viz-blue-bg: rgba(96, 165, 250, 0.12);
+	--viz-blue-border: rgba(96, 165, 250, 0.26);
 
-	--status-danger: #f87171;
-	--status-danger-bg: rgba(239, 68, 68, 0.1);
-	--status-danger-border: rgba(239, 68, 68, 0.26);
+	--viz-violet: #c084fc;
+	--viz-violet-strong: #a855f7;
+	--viz-violet-bg: rgba(192, 132, 252, 0.12);
+	--viz-violet-border: rgba(192, 132, 252, 0.26);
 
-	/* Fonts */
+	--viz-amber: #f59e0b;
+	--viz-amber-bg: rgba(245, 158, 11, 0.12);
+	--viz-amber-border: rgba(245, 158, 11, 0.26);
+
+	--viz-rose: #f43f5e;
+	--viz-rose-bg: rgba(244, 63, 94, 0.13);
+	--viz-rose-border: rgba(244, 63, 94, 0.28);
+
+	/* Typography Families */
 	--font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 	--font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-	/* Geometry */
-	--radius-sm: 4px;
-	--radius-md: 6px;
+	/* Soft Tactile Geometry */
+	--radius-sm: 6px;
+	--radius-md: 8px;
+	--radius-lg: 12px;
+	--radius-xl: 14px;
+	--radius-pill: 999px;
 }
 
 *,
@@ -68,7 +84,7 @@ body {
 	background-color: var(--bg-canvas);
 	color: var(--text-primary);
 	font-family: var(--font-sans);
-	font-size: 13px;
+	font-size: 13.5px;
 	line-height: 1.5;
 	-webkit-font-smoothing: antialiased;
 	-moz-osx-font-smoothing: grayscale;
@@ -107,12 +123,12 @@ input:focus-visible,
 textarea:focus-visible,
 select:focus-visible,
 a:focus-visible {
-	outline: 2px solid var(--accent-ring);
-	outline-offset: 1px;
+	outline: 2px solid var(--focus-ring);
+	outline-offset: 2px;
 }
 
 a {
-	color: var(--accent);
+	color: var(--viz-blue);
 	text-decoration: none;
 }
 
@@ -120,7 +136,7 @@ a:hover {
 	text-decoration: underline;
 }
 
-/* Restrained dark scrollbars */
+/* Restrained Graphite Scrollbars */
 ::-webkit-scrollbar {
 	width: 7px;
 	height: 7px;
@@ -131,85 +147,208 @@ a:hover {
 }
 
 ::-webkit-scrollbar-thumb {
-	background: var(--border-default);
-	border-radius: 3px;
+	background: rgba(255, 255, 255, 0.12);
+	border-radius: 99px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-	background: var(--border-strong);
+	background: rgba(255, 255, 255, 0.22);
 }
 
-/* Compact status dots & restrained inline tags */
+/* Status Indicators */
 .status-dot {
 	display: inline-block;
-	width: 6px;
-	height: 6px;
+	width: 7px;
+	height: 7px;
 	border-radius: 50%;
 	flex-shrink: 0;
 	background: var(--text-muted);
 }
 
 .status-dot.clean {
-	background: var(--status-clean);
+	background: var(--viz-emerald);
 }
 
 .status-dot.info {
-	background: var(--status-info);
+	background: var(--viz-blue);
+}
+
+.status-dot.violet {
+	background: var(--viz-violet);
 }
 
 .status-dot.warn {
-	background: var(--status-warn);
+	background: var(--viz-amber);
 }
 
 .status-dot.danger {
-	background: var(--status-danger);
+	background: var(--viz-rose);
 }
 
-.status-dot.accent {
-	background: var(--accent);
-}
-
-.tag {
+/* Soft Tinted Rounded Badges (Sentence Case) */
+.pill-badge {
 	display: inline-flex;
 	align-items: center;
 	gap: 5px;
-	padding: 1px 6px;
-	border-radius: var(--radius-sm);
-	font-size: 11px;
+	padding: 2px 9px;
+	border-radius: var(--radius-pill);
+	font-size: 11.5px;
 	font-weight: 500;
 	line-height: 1.45;
-	border: 1px solid var(--border-default);
+	border: 1px solid var(--border-subtle);
 	background: var(--bg-elevated);
 	color: var(--text-secondary);
 	white-space: nowrap;
 }
 
-.tag-clean {
-	background: var(--status-clean-bg);
-	border-color: var(--status-clean-border);
-	color: var(--status-clean);
+.pill-clean {
+	background: var(--viz-emerald-bg);
+	border-color: var(--viz-emerald-border);
+	color: var(--viz-emerald);
 }
 
-.tag-info {
-	background: var(--status-info-bg);
-	border-color: var(--status-info-border);
-	color: var(--status-info);
+.pill-info {
+	background: var(--viz-blue-bg);
+	border-color: var(--viz-blue-border);
+	color: var(--viz-blue);
 }
 
-.tag-warn {
-	background: var(--status-warn-bg);
-	border-color: var(--status-warn-border);
-	color: var(--status-warn);
+.pill-violet {
+	background: var(--viz-violet-bg);
+	border-color: var(--viz-violet-border);
+	color: var(--viz-violet);
 }
 
-.tag-danger {
-	background: var(--status-danger-bg);
-	border-color: var(--status-danger-border);
-	color: var(--status-danger);
+.pill-warn {
+	background: var(--viz-amber-bg);
+	border-color: var(--viz-amber-border);
+	color: var(--viz-amber);
 }
 
-.tag-accent {
-	background: var(--accent-subtle);
-	border-color: rgba(246, 130, 31, 0.32);
-	color: var(--accent);
+.pill-danger {
+	background: var(--viz-rose-bg);
+	border-color: var(--viz-rose-border);
+	color: var(--viz-rose);
+}
+
+/* Warm-Graphite Observability Card */
+.obs-card {
+	background: var(--bg-surface);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-xl);
+	box-shadow: var(--card-specular), var(--card-shadow);
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+
+.obs-card-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 15px 18px 13px;
+	border-bottom: 1px solid var(--border-hairline);
+	flex-shrink: 0;
+	flex-wrap: wrap;
+}
+
+.obs-card-title-group {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-width: 0;
+}
+
+.obs-card-icon {
+	color: var(--text-secondary);
+	flex-shrink: 0;
+	display: inline-flex;
+	align-items: center;
+}
+
+.obs-card-title {
+	margin: 0;
+	font-size: 14px;
+	font-weight: 600;
+	letter-spacing: -0.01em;
+	color: var(--text-primary);
+	white-space: nowrap;
+}
+
+.obs-card-count {
+	font-family: var(--font-mono);
+	font-size: 11px;
+	font-weight: 500;
+	padding: 1px 7px;
+	border-radius: var(--radius-pill);
+	background: var(--bg-track);
+	border: 1px solid var(--border-subtle);
+	color: var(--text-muted);
+}
+
+.obs-card-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-shrink: 0;
+}
+
+.icon-pill-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	height: 28px;
+	padding: 0 10px;
+	border-radius: var(--radius-md);
+	background: var(--bg-elevated);
+	border: 1px solid var(--border-subtle);
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text-secondary);
+	transition:
+		border-color 0.14s ease,
+		color 0.14s ease,
+		background-color 0.14s ease;
+}
+
+.icon-pill-btn:hover:not(:disabled) {
+	border-color: var(--border-strong);
+	color: var(--text-primary);
+	background: var(--bg-active);
+}
+
+/* Sleek Segmented Pill Track */
+.seg-track {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	background: var(--bg-track);
+	border: 1px solid var(--border-subtle);
+	border-radius: var(--radius-md);
+}
+
+.seg-thumb {
+	border: none;
+	background: transparent;
+	padding: 4px 11px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+	color: var(--text-secondary);
+	transition:
+		color 0.12s ease,
+		background-color 0.12s ease;
+}
+
+.seg-thumb:hover:not(.active) {
+	color: var(--text-primary);
+}
+
+.seg-thumb.active {
+	background: var(--bg-active);
+	color: var(--text-primary);
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }

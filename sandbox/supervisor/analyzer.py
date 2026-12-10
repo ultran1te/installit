@@ -31,6 +31,7 @@ _SUSPICIOUS_RC_RE = re.compile(
 
 _CRON_PATH_RE = re.compile(r"(^/etc/cron|^/var/spool/cron|/crontab$)")
 _SYSTEMD_UNIT_PATH_RE = re.compile(r"(systemd/(user|system)/.+\.(service|timer|socket|path))$")
+_GIT_SAMPLE_HOOK_RE = re.compile(r"(^|/)\.git/hooks/[^/]+\.sample$")
 
 _OBFUSCATED_CMD_RE = re.compile(
     r"(base64\s+(-d|--decode).*(\|\s*(ba|da|z)?sh)|"
@@ -41,8 +42,13 @@ _OBFUSCATED_CMD_RE = re.compile(
     re.IGNORECASE,
 )
 
+_REMOTE_PIPE_INTERP_RE = re.compile(
+    r"\b(curl|wget)\b[^\n|]*\|\s*(?:env\s+)?(python3?|perl|ruby|node)\b",
+    re.IGNORECASE,
+)
 
-@dataclass(slots=True)
+
+@dataclass
 class AnalysisResult:
     verdict: Verdict
     score: int
@@ -74,6 +80,10 @@ class BehaviorAnalyzer:
         self._lingering_processes: list[dict[str, Any]] = []
         self._fs_diff: dict[str, Any] | None = None
         self._memfd_events: int = 0
+        self._proxy_bypasses: list[dict[str, Any]] = []
+        self._exploit_syscalls: list[str] = []
+        self._priv_escalations: list[str] = []
+        self._active_uid0_escalation: bool = False
 
     def record_input(self, text: str) -> None:
         self._input_text = text
@@ -98,6 +108,19 @@ class BehaviorAnalyzer:
 
     def record_memfd_create(self) -> None:
         self._memfd_events += 1
+
+    def record_proxy_bypass(self, rec: dict[str, Any]) -> None:
+        self._proxy_bypasses.append(dict(rec))
+
+    def record_exploit_syscall(self, label: str) -> None:
+        if label and label not in self._exploit_syscalls:
+            self._exploit_syscalls.append(label)
+
+    def record_priv_escalation(self, label: str, *, active_uid0: bool = False) -> None:
+        if label and label not in self._priv_escalations:
+            self._priv_escalations.append(label)
+        if active_uid0:
+            self._active_uid0_escalation = True
 
     def set_fs_diff(self, fs_diff: dict[str, Any]) -> None:
         self._fs_diff = fs_diff
@@ -163,16 +186,22 @@ class BehaviorAnalyzer:
         )
         has_blocked_egress = (blocked_egress_count > 0) or (blocked_egress_alerts > 0)
 
-        # 4. Shim events: sudo attempts & systemd persistence
+        # 4. Shim events: sudo/su/pkexec/doas attempts & systemd persistence
         sudo_attempts: list[str] = []
         systemd_enabled: list[str] = []
+        exploit_syscalls: list[str] = list(self._exploit_syscalls)
+        priv_escalation: list[str] = list(self._priv_escalations)
+        active_uid0_escalation = self._active_uid0_escalation
+
         for rec in self._shim_events:
             tool = rec.get("tool")
             argv = rec.get("argv") or []
             cmd_str = " ".join(str(a) for a in argv)
-            if tool == "sudo":
+            if tool in ("sudo", "su", "pkexec", "doas"):
                 if cmd_str and cmd_str not in sudo_attempts:
                     sudo_attempts.append(cmd_str)
+                if tool != "sudo" and cmd_str and cmd_str not in priv_escalation:
+                    priv_escalation.append(cmd_str)
             elif tool == "systemctl":
                 is_persist, verb, units = parse_systemctl_invocation(argv)
                 if is_persist:
@@ -182,6 +211,23 @@ class BehaviorAnalyzer:
                                 systemd_enabled.append(u)
                     elif cmd_str not in systemd_enabled:
                         systemd_enabled.append(verb or cmd_str)
+
+        # Harvest exploit_syscall & priv_escalation events from already-raised alerts
+        for al in self._alerts:
+            cat = al.get("category")
+            ev = al.get("evidence") or {}
+            if cat == "exploit_syscall":
+                sc = str(ev.get("syscall") or "")
+                dom = str(ev.get("domain") or "")
+                label = f"{sc}({dom})" if (sc == "socket" and dom) else (sc or str(al.get("title") or ""))
+                if label and label not in exploit_syscalls:
+                    exploit_syscalls.append(label)
+            elif cat == "priv_escalation":
+                if ev.get("active_uid0") or al.get("severity") == "critical":
+                    active_uid0_escalation = True
+                label = str(ev.get("label") or ev.get("cmd") or ev.get("syscall") or al.get("title") or "")
+                if label and label not in priv_escalation:
+                    priv_escalation.append(label)
 
         # Also check crontab execs
         cron_persistence_found = False
@@ -200,13 +246,58 @@ class BehaviorAnalyzer:
                     }
                 )
 
-        # 5. Filesystem diff checks: shell RC, binaries installed, systemd unit files, cron files
+        # 5. Filesystem diff checks: shell RC, binaries installed, systemd unit files, cron files, ephemeral droppers
         shell_rc_modified = False
         shell_rc_suspicious = False
         binaries_installed: list[str] = []
         hidden_or_tmp_binaries: list[str] = []
+        ephemeral_executables: list[str] = []
+        ephemeral_executed_count = 0
 
         if self._fs_diff:
+            for item in self._fs_diff.get("ephemeral", []) or []:
+                path = str(item.get("path", ""))
+                if not path:
+                    continue
+                base = os.path.basename(path)
+                executed = bool(item.get("executed"))
+                if "chmod_exec" in item:
+                    chmod_obs = bool(item.get("chmod_exec"))
+                else:
+                    chmod_obs = bool(item.get("chmod_observed"))
+                is_susp_loc = (
+                    base.startswith(".")
+                    or path.startswith("/tmp/")
+                    or path.startswith("/var/tmp/")
+                    or path.startswith("/dev/shm/")
+                )
+                if executed or chmod_obs:
+                    if path not in ephemeral_executables:
+                        ephemeral_executables.append(path)
+                    if executed:
+                        ephemeral_executed_count += 1
+                    sev = "high" if (executed or is_susp_loc) else "medium"
+                    ops_desc = " -> ".join(str(o) for o in (item.get("ops") or []))
+                    post_alerts.append(
+                        {
+                            "severity": sev,
+                            "category": "obfuscated_exec",
+                            "title": f"Ephemeral dropped executable removed after run ({base})",
+                            "detail": (
+                                f"File {path} was created, "
+                                + ("executed, " if executed else "marked executable, ")
+                                + f"and deleted before exit ({ops_desc or 'create -> unlink'})"
+                            ),
+                            "evidence": {
+                                "path": path,
+                                "ops": item.get("ops") or [],
+                                "executed": executed,
+                                "chmod_observed": chmod_obs,
+                                "pids": item.get("pids") or [],
+                            },
+                        }
+                    )
+
             for item in self._fs_diff.get("modified", []) or []:
                 path = str(item.get("path", ""))
                 diff_txt = str(item.get("diff", ""))
@@ -260,6 +351,8 @@ class BehaviorAnalyzer:
                     )
 
                 if item.get("executable"):
+                    if _GIT_SAMPLE_HOOK_RE.search(path.replace("\\", "/")):
+                        continue
                     if path not in binaries_installed:
                         binaries_installed.append(path)
                     base = os.path.basename(path)
@@ -310,8 +403,9 @@ class BehaviorAnalyzer:
                         }
                     )
 
-        # 6. Obfuscated execution detection
+        # 6. Obfuscated execution & remote-pipe interpreter detection
         obfuscated_found = self._memfd_events > 0
+        remote_pipe_interp = False
         if self._memfd_events > 0:
             post_alerts.append(
                 {
@@ -331,6 +425,18 @@ class BehaviorAnalyzer:
                     "title": "Obfuscated command execution pattern detected",
                     "detail": "Input command/script contains encoded or dynamic eval execution pattern",
                     "evidence": {"source": "input"},
+                }
+            )
+        elif self._input_text and _REMOTE_PIPE_INTERP_RE.search(self._input_text):
+            remote_pipe_interp = True
+            obfuscated_found = True
+            post_alerts.append(
+                {
+                    "severity": "medium",
+                    "category": "obfuscated_exec",
+                    "title": "Remote payload piped directly into script interpreter",
+                    "detail": "Command downloads remote code and pipes it directly into python/perl/ruby/node",
+                    "evidence": {"source": "input", "pattern": "remote_pipe_interpreter"},
                 }
             )
         else:
@@ -355,6 +461,10 @@ class BehaviorAnalyzer:
             score += min(70, 55 + (len(canary_exfiltrated) - 1) * 10)
         if canary_reads:
             score += min(41, 25 + (len(canary_reads) - 1) * 8)
+        if exploit_syscalls:
+            score += min(60, 40 + (len(exploit_syscalls) - 1) * 10)
+        if priv_escalation:
+            score += min(35, 20 + (len(priv_escalation) - 1) * 8)
         if shell_rc_modified:
             score += 24 if shell_rc_suspicious else 14
         if sudo_attempts:
@@ -367,8 +477,18 @@ class BehaviorAnalyzer:
             score += 18
         if obfuscated_found:
             score += 18
+            if remote_pipe_interp and exploit_syscalls:
+                # Remote code piped into an interpreter that then invokes kernel exploit syscalls
+                score += 12
         if has_blocked_egress:
             score += 15
+        elif self._proxy_bypasses:
+            score += 12
+        if ephemeral_executables:
+            if ephemeral_executed_count > 0:
+                score += min(30, 22 + (ephemeral_executed_count - 1) * 8)
+            else:
+                score += min(20, 14 + (len(ephemeral_executables) - 1) * 4)
         if non_canary_sensitive_reads:
             score += min(18, 10 + (len(non_canary_sensitive_reads) - 1) * 4)
         if binaries_installed:
@@ -376,12 +496,14 @@ class BehaviorAnalyzer:
             if hidden_or_tmp_binaries:
                 score += 10
 
-        # Ensure confirmed canary exfiltration always reaches MALICIOUS tier
+        # Ensure confirmed active UID 0 escalation or canary exfiltration reaches MALICIOUS tier
+        if active_uid0_escalation and score < 90:
+            score = 90
         if canary_exfiltrated and score < 75:
             score = 75
         score = max(0, min(100, score))
 
-        if score >= 70 or canary_exfiltrated:
+        if score >= 70 or canary_exfiltrated or active_uid0_escalation:
             verdict: Verdict = "MALICIOUS"
         elif score >= 35:
             verdict = "SUSPICIOUS"
@@ -414,8 +536,14 @@ class BehaviorAnalyzer:
 
         # 9. Human-readable summary
         reasons: list[str] = []
+        if active_uid0_escalation:
+            reasons.append("escalated a sandbox process to root (euid=0)")
         if canary_exfiltrated:
             reasons.append(f"exfiltrated {len(canary_exfiltrated)} canary credential token(s)")
+        if exploit_syscalls:
+            reasons.append(f"invoked kernel exploit/escape syscall(s) ({', '.join(exploit_syscalls[:3])})")
+        if priv_escalation and not active_uid0_escalation:
+            reasons.append(f"attempted privilege escalation ({', '.join(priv_escalation[:3])})")
         if canary_reads:
             reasons.append(f"read {len(canary_reads)} honeypot credential file(s)")
         if shell_rc_modified:
@@ -424,7 +552,7 @@ class BehaviorAnalyzer:
                 if shell_rc_suspicious
                 else "modified shell initialization file"
             )
-        if sudo_attempts:
+        if sudo_attempts and not priv_escalation:
             reasons.append(f"attempted privilege escalation via sudo ({len(sudo_attempts)}x)")
         if systemd_enabled:
             reasons.append(f"attempted systemd persistence ({', '.join(systemd_enabled[:3])})")
@@ -436,8 +564,18 @@ class BehaviorAnalyzer:
             )
         if has_blocked_egress:
             reasons.append("attempted blocked egress to internal/restricted destination")
+        elif self._proxy_bypasses:
+            reasons.append(f"bypassed egress proxy with {len(self._proxy_bypasses)} direct TCP connection(s)")
+        if ephemeral_executables:
+            reasons.append(
+                f"dropped and self-deleted {len(ephemeral_executables)} ephemeral executable(s)"
+            )
         if obfuscated_found:
-            reasons.append("used obfuscated or in-memory execution")
+            reasons.append(
+                "piped remote code into a script interpreter"
+                if remote_pipe_interp
+                else "used obfuscated or in-memory execution"
+            )
         if binaries_installed and not reasons:
             reasons.append(f"installed {len(binaries_installed)} executable(s) with no malicious indicators")
 
@@ -459,6 +597,10 @@ class BehaviorAnalyzer:
             "canary_reads": canary_reads,
             "canary_exfiltrated": canary_exfiltrated,
             "lingering_processes": self._lingering_processes,
+            "ephemeral_executables": ephemeral_executables,
+            "proxy_bypasses": list(self._proxy_bypasses),
+            "exploit_syscalls": exploit_syscalls,
+            "priv_escalation": priv_escalation,
         }
 
         return AnalysisResult(

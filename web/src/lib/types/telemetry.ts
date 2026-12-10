@@ -1,6 +1,5 @@
 /**
  * Shared SSE Telemetry Event Schema & Application Types
- * Strictly aligned with docs/protocol.md
  */
 
 export type RunMode = 'command' | 'script';
@@ -16,7 +15,11 @@ export type AlertCategory =
 	| 'obfuscated_exec'
 	| 'background_process'
 	| 'blocked_egress'
-	| 'sensitive_read';
+	| 'sensitive_read'
+	| 'ephemeral_executable'
+	| 'proxy_bypass'
+	| 'memfd_exec'
+	| (string & {});
 
 export type AlertSeverity = 'info' | 'low' | 'medium' | 'high' | 'critical';
 
@@ -125,11 +128,20 @@ export interface FsDeletedEntry {
 	size_before?: number;
 }
 
+export interface FsEphemeralEntry {
+	path: string;
+	ops?: string[];
+	executable?: boolean;
+	size?: number;
+	detail?: string;
+}
+
 export interface FsDiffSummary {
 	created_count: number;
 	modified_count: number;
 	deleted_count: number;
 	new_binaries_in_path: number;
+	ephemeral_count?: number;
 }
 
 export interface FsDiffEvent extends BaseTelemetryEvent {
@@ -137,6 +149,7 @@ export interface FsDiffEvent extends BaseTelemetryEvent {
 	created: FsCreatedEntry[];
 	modified: FsModifiedEntry[];
 	deleted: Array<string | FsDeletedEntry>;
+	ephemeral?: Array<string | FsEphemeralEntry>;
 	summary: FsDiffSummary;
 }
 

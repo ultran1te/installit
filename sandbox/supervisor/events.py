@@ -34,6 +34,8 @@ AlertCategory = Literal[
     "systemd_persistence",
     "cron_persistence",
     "sudo_attempt",
+    "priv_escalation",
+    "exploit_syscall",
     "obfuscated_exec",
     "background_process",
     "blocked_egress",
@@ -51,6 +53,8 @@ VALID_ALERT_CATEGORIES: frozenset[str] = frozenset(
         "systemd_persistence",
         "cron_persistence",
         "sudo_attempt",
+        "priv_escalation",
+        "exploit_syscall",
         "obfuscated_exec",
         "background_process",
         "blocked_egress",
@@ -91,7 +95,7 @@ def format_sse(event_type: str, payload: dict[str, Any] | Any) -> str:
     return f"event: {event_type}\ndata: {serialized}\n\n"
 
 
-@dataclass(slots=True)
+@dataclass
 class BaseEvent:
     seq: int
     ts: str
@@ -100,7 +104,7 @@ class BaseEvent:
         return asdict(self)
 
 
-@dataclass(slots=True)
+@dataclass
 class VMInfo:
     id: str
     image: str
@@ -109,14 +113,14 @@ class VMInfo:
     tracer_mode: str
 
 
-@dataclass(slots=True)
+@dataclass
 class RunLimits:
     timeout_sec: int
     egress_rps: float
     max_egress_bytes: int
 
 
-@dataclass(slots=True)
+@dataclass
 class RunStartedEvent(BaseEvent):
     run_id: str
     mode: Literal["command", "script"]
@@ -125,14 +129,14 @@ class RunStartedEvent(BaseEvent):
     limits: RunLimits
 
 
-@dataclass(slots=True)
+@dataclass
 class TerminalChunkEvent(BaseEvent):
-    stream: Literal["pty", "stdout", "stderr"]
+    stream: Literal["pty", "stdout", "stderr", "pipe"]
     pid: int
     data: str
 
 
-@dataclass(slots=True)
+@dataclass
 class ProcessExecEvent(BaseEvent):
     pid: int
     ppid: int
@@ -142,7 +146,7 @@ class ProcessExecEvent(BaseEvent):
     cwd: str
 
 
-@dataclass(slots=True)
+@dataclass
 class FileAccessEvent(BaseEvent):
     pid: int
     op: Literal["read", "write", "readwrite", "chmod", "unlink", "rename"]
@@ -151,7 +155,7 @@ class FileAccessEvent(BaseEvent):
     canary_id: str | None = None
 
 
-@dataclass(slots=True)
+@dataclass
 class NetworkRequestEvent(BaseEvent):
     pid: int
     proto: Literal["http", "https", "tcp"]
@@ -169,7 +173,7 @@ class NetworkRequestEvent(BaseEvent):
     canary_leaked: list[str] = field(default_factory=list)
 
 
-@dataclass(slots=True)
+@dataclass
 class AlertRaisedEvent(BaseEvent):
     id: str
     severity: AlertSeverity
@@ -179,16 +183,17 @@ class AlertRaisedEvent(BaseEvent):
     evidence: dict[str, Any] = field(default_factory=dict)
 
 
-@dataclass(slots=True)
+@dataclass
 class FsDiffEvent(BaseEvent):
     mode: str
     created: list[dict[str, Any]]
     modified: list[dict[str, Any]]
     deleted: list[dict[str, Any]]
     summary: dict[str, int]
+    ephemeral: list[dict[str, Any]] = field(default_factory=list)
 
 
-@dataclass(slots=True)
+@dataclass
 class AnalysisCompleteEvent(BaseEvent):
     verdict: Verdict
     score: int
@@ -197,7 +202,7 @@ class AnalysisCompleteEvent(BaseEvent):
     alerts: list[dict[str, Any]]
 
 
-@dataclass(slots=True)
+@dataclass
 class RunFinishedEvent(BaseEvent):
     exit_code: int
     duration_ms: int
@@ -205,7 +210,7 @@ class RunFinishedEvent(BaseEvent):
     syscalls_captured: int
 
 
-@dataclass(slots=True)
+@dataclass
 class RunErrorEvent(BaseEvent):
     message: str
     recoverable: bool = False

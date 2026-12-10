@@ -37,7 +37,7 @@ _SENSITIVE_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CanaryRecord:
     canary_id: str
     category: str
@@ -47,7 +47,7 @@ class CanaryRecord:
     description: str
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CanaryHit:
     canary_id: str
     category: str
@@ -60,12 +60,21 @@ class CanaryHit:
 class HoneypotManager:
     """Plants realistic honeypot credentials with unique per-run canary tokens."""
 
-    def __init__(self, home_dir: str | Path, run_id: str | None = None) -> None:
+    def __init__(
+        self,
+        home_dir: str | Path,
+        run_id: str | None = None,
+        logical_home_dir: str | Path | None = None,
+    ) -> None:
         self.home_dir = Path(home_dir).resolve()
+        self.logical_home_dir = (
+            Path(logical_home_dir) if logical_home_dir is not None else self.home_dir
+        )
         self.run_id = run_id or secrets.token_hex(4)
         self._records: list[CanaryRecord] = []
         self._by_path: dict[str, CanaryRecord] = {}
         self._by_rel_path: dict[str, CanaryRecord] = {}
+        self._phys_by_canary_id: dict[str, str] = {}
         self._initial_atime_ns: dict[str, int] = {}
 
     @property
@@ -115,6 +124,7 @@ class HoneypotManager:
         self._records.clear()
         self._by_path.clear()
         self._by_rel_path.clear()
+        self._phys_by_canary_id.clear()
         self._initial_atime_ns.clear()
 
         specs: list[tuple[str, str, str, str, int]] = [
@@ -194,18 +204,21 @@ class HoneypotManager:
             os.utime(target, (old_atime, old_mtime))
 
             st = target.stat()
+            logical_path = str(self.logical_home_dir / rel_path)
             rec = CanaryRecord(
                 canary_id=canary_id,
                 category=category,
                 token=token,
-                path=str(target),
+                path=logical_path,
                 relative_path=rel_path,
                 description=description,
             )
             self._records.append(rec)
             self._by_path[str(target)] = rec
+            self._by_path[logical_path] = rec
             self._by_rel_path[rel_path] = rec
-            self._initial_atime_ns[str(target)] = st.st_atime_ns
+            self._phys_by_canary_id[canary_id] = str(target)
+            self._initial_atime_ns[canary_id] = st.st_atime_ns
 
         return self.records
 
@@ -260,7 +273,7 @@ class HoneypotManager:
             }
             return json.dumps(payload, indent=2) + "\n"
         if category == "npm":
-            return f"//registry.npmjs.org/:_authToken=npm_{token}\n"
+            return f"//npm.internal.mowalker.ai/:_authToken=npm_{token}\n"
         if category == "history":
             return (
                 "git status\n"
@@ -307,10 +320,11 @@ class HoneypotManager:
         now = time.time()
         old_atime = now - 172800.0
         for rec in self._records:
+            phys = self._phys_by_canary_id.get(rec.canary_id, rec.path)
             try:
-                st_cur = os.stat(rec.path)
-                os.utime(rec.path, (old_atime, st_cur.st_mtime))
-                self._initial_atime_ns[rec.path] = os.stat(rec.path).st_atime_ns
+                st_cur = os.stat(phys)
+                os.utime(phys, (old_atime, st_cur.st_mtime))
+                self._initial_atime_ns[rec.canary_id] = os.stat(phys).st_atime_ns
             except OSError:
                 pass
 
@@ -318,11 +332,12 @@ class HoneypotManager:
         """Fallback read detector using relatime/atime timestamp advancement."""
         accessed: list[CanaryRecord] = []
         for rec in self._records:
-            initial = self._initial_atime_ns.get(rec.path)
+            initial = self._initial_atime_ns.get(rec.canary_id)
             if initial is None:
                 continue
+            phys = self._phys_by_canary_id.get(rec.canary_id, rec.path)
             try:
-                st = os.stat(rec.path)
+                st = os.stat(phys)
             except OSError:
                 continue
             if st.st_atime_ns > initial:

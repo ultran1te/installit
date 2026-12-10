@@ -179,6 +179,149 @@ class TestBehaviorAnalyzer(unittest.TestCase):
         # Critical alert should be sorted first
         self.assertEqual(res.alerts[0]["severity"], "critical")
 
+    def test_ephemeral_dropper_and_proxy_bypass_scoring(self) -> None:
+        analyzer = BehaviorAnalyzer()
+        analyzer.record_proxy_bypass(
+            {
+                "pid": 2001,
+                "ip": "203.0.113.55",
+                "port": 4444,
+                "family": "ipv4",
+                "blocked_dest": False,
+                "reason": "Direct TCP connection bypassed egress proxy",
+            }
+        )
+        analyzer.set_fs_diff(
+            {
+                "mode": "ebpf_hybrid",
+                "created": [],
+                "modified": [],
+                "deleted": [],
+                "ephemeral": [
+                    {
+                        "path": "/tmp/.dropper",
+                        "ops": ["create", "chmod", "unlink"],
+                        "chmod_observed": True,
+                        "executed": True,
+                        "pids": [2001],
+                    }
+                ],
+                "summary": {
+                    "created_count": 0,
+                    "modified_count": 0,
+                    "deleted_count": 0,
+                    "ephemeral_count": 1,
+                    "new_binaries_in_path": 0,
+                },
+            }
+        )
+        res = analyzer.analyze()
+        self.assertIn(res.verdict, ("LOW_RISK", "SUSPICIOUS", "MALICIOUS"))
+        self.assertGreaterEqual(res.score, 34)
+        self.assertEqual(res.checks["ephemeral_executables"], ["/tmp/.dropper"])
+        self.assertEqual(len(res.checks["proxy_bypasses"]), 1)
+        self.assertTrue(
+            any(al["category"] == "obfuscated_exec" and al["severity"] == "high" for al in res.alerts)
+        )
+
+    def test_non_exec_chmod_ephemeral_and_git_sample_hooks_ignored_while_real_hooks_flag(self) -> None:
+        # 1. Non-executable ephemeral (e.g. pip chmod 0644) + stock .git/hooks/*.sample -> CLEAN, score 0
+        analyzer_clean = BehaviorAnalyzer()
+        analyzer_clean.set_fs_diff(
+            {
+                "mode": "root_overlayfs",
+                "created": [
+                    {
+                        "path": "/tmp/pip-req-build-xyz/.git/hooks/pre-commit.sample",
+                        "size": 1643,
+                        "mode": "0755",
+                        "executable": True,
+                        "in_path": False,
+                        "sha256": "aaa",
+                    },
+                    {
+                        "path": "/home/max/repo/.git/hooks/post-update.sample",
+                        "size": 189,
+                        "mode": "0755",
+                        "executable": True,
+                        "in_path": False,
+                        "sha256": "bbb",
+                    },
+                ],
+                "modified": [],
+                "deleted": [],
+                "ephemeral": [
+                    {
+                        "path": "/tmp/pip-build-abc/PKG-INFO",
+                        "ops": ["create", "chmod", "unlink"],
+                        "executable": False,
+                        "chmod_exec": False,
+                        "chmod_observed": False,
+                        "executed": False,
+                        "pids": [100],
+                    }
+                ],
+                "summary": {
+                    "created_count": 2,
+                    "modified_count": 0,
+                    "deleted_count": 0,
+                    "ephemeral_count": 1,
+                    "new_binaries_in_path": 0,
+                },
+            }
+        )
+        res_clean = analyzer_clean.analyze()
+        self.assertEqual(res_clean.verdict, "CLEAN")
+        self.assertEqual(res_clean.score, 0)
+        self.assertEqual(res_clean.checks["binaries_installed"], [])
+        self.assertEqual(res_clean.checks["ephemeral_executables"], [])
+        self.assertEqual(res_clean.alerts, [])
+
+        # 2. Active non-.sample git hook + chmod(0755) ephemeral file -> flagged!
+        analyzer_active = BehaviorAnalyzer()
+        analyzer_active.set_fs_diff(
+            {
+                "mode": "root_overlayfs",
+                "created": [
+                    {
+                        "path": "/tmp/repo/.git/hooks/post-checkout",
+                        "size": 256,
+                        "mode": "0755",
+                        "executable": True,
+                        "in_path": False,
+                        "sha256": "ccc",
+                    }
+                ],
+                "modified": [],
+                "deleted": [],
+                "ephemeral": [
+                    {
+                        "path": "/tmp/stage1",
+                        "ops": ["create", "chmod", "unlink"],
+                        "executable": True,
+                        "chmod_exec": True,
+                        "chmod_observed": True,
+                        "executed": False,
+                        "pids": [101],
+                    }
+                ],
+                "summary": {
+                    "created_count": 1,
+                    "modified_count": 0,
+                    "deleted_count": 0,
+                    "ephemeral_count": 1,
+                    "new_binaries_in_path": 0,
+                },
+            }
+        )
+        res_active = analyzer_active.analyze()
+        self.assertEqual(res_active.checks["binaries_installed"], ["/tmp/repo/.git/hooks/post-checkout"])
+        self.assertEqual(res_active.checks["ephemeral_executables"], ["/tmp/stage1"])
+        self.assertGreaterEqual(res_active.score, 20)
+        cats = {al["category"] for al in res_active.alerts}
+        self.assertIn("binary_installed", cats)
+        self.assertIn("obfuscated_exec", cats)
+
 
 if __name__ == "__main__":
     unittest.main()

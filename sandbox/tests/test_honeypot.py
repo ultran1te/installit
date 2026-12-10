@@ -48,6 +48,11 @@ class TestHoneypotManager(unittest.TestCase):
             content = p.read_bytes()
             self.assertIn(rec.token.encode("utf-8"), content)
 
+        npm_rec = next(r for r in self.records if r.category == "npm")
+        npm_txt = Path(npm_rec.path).read_text(encoding="utf-8")
+        self.assertIn("//npm.internal.mowalker.ai/:_authToken=npm_", npm_txt)
+        self.assertNotIn("registry.npmjs.org", npm_txt)
+
     def test_sensitive_path_classification(self) -> None:
         aws_path = str(self.home / ".aws" / "credentials")
         is_sens, cid = self.mgr.is_sensitive_path(aws_path)

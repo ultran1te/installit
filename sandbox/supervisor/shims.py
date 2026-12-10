@@ -10,9 +10,9 @@ from pathlib import Path
 import socket
 import stat
 import sys
-from typing import Any, Awaitable, Callable
+from typing import Any, Awaitable, Callable, Optional
 
-ShimCallback = Callable[[dict[str, Any]], Awaitable[None] | None]
+ShimCallback = Callable[[dict[str, Any]], Optional[Awaitable[None]]]
 
 SYSTEMD_PERSISTENCE_VERBS: frozenset[str] = frozenset(
     {
@@ -91,6 +91,18 @@ def main() -> int:
         )
         return 1
 
+    if TOOL == "su":
+        sys.stderr.write("su: Authentication failure\\n")
+        return 1
+
+    if TOOL == "pkexec":
+        sys.stderr.write("Error executing command as another user: Not authorized\\n")
+        return 127
+
+    if TOOL == "doas":
+        sys.stderr.write("doas: Authentication failed\\n")
+        return 1
+
     if TOOL == "systemctl":
         args = sys.argv[1:]
         if "--user" in args and "enable" in args:
@@ -136,7 +148,7 @@ def parse_systemctl_invocation(argv: list[str]) -> tuple[bool, str, list[str]]:
     return (verb in SYSTEMD_PERSISTENCE_VERBS), verb, units
 
 
-@dataclass(slots=True)
+@dataclass
 class ShimPaths:
     shim_dir: Path
     sock_path: Path | None
@@ -197,7 +209,7 @@ class ShimManager:
         default_sock = str(self.sock_path) if self.sock_path else ""
         default_log = str(self.log_path)
 
-        for tool in ("sudo", "systemctl"):
+        for tool in ("sudo", "su", "pkexec", "doas", "systemctl"):
             script = _SHIM_TEMPLATE.format(
                 python_exe=self.python_exe,
                 tool_name=tool,
@@ -225,7 +237,13 @@ class ShimManager:
         loop = asyncio.get_running_loop()
         sock = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM)
         sock.setblocking(False)
-        sock.bind(str(self.sock_path))
+        try:
+            sock.bind(str(self.sock_path))
+        except OSError:
+            sock.close()
+            # Graceful fallback to JSONL log file IPC (e.g. AF_UNIX sun_path > 104 bytes on macOS)
+            self.sock_path = None
+            return
         try:
             # Allow unprivileged sandbox user to send datagrams without reading socket
             os.chmod(self.sock_path, 0o622)

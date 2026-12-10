@@ -13,10 +13,17 @@ import pwd
 import shutil
 import signal
 import sys
+import time
 from typing import Any
 
 from supervisor import __version__
 from supervisor.events import EventFactory, format_sse
+from supervisor.probes import (
+    probe_ebpf_capabilities,
+    probe_loop_overlay_available,
+    probe_root_overlay_available,
+    probe_system_resources,
+)
 from supervisor.tracer import RunConfig, SandboxRunner, _ensure_devpts_mounted, probe_strace_available
 
 
@@ -34,12 +41,26 @@ def probe_capabilities() -> dict[str, Any]:
     except KeyError:
         user_name = str(os.getuid())
 
+    ebpf_caps = probe_ebpf_capabilities()
+    root_overlay = probe_root_overlay_available()
+    loop_overlay = probe_loop_overlay_available()
+    resources = probe_system_resources()
+
     return {
         "overlayfs": overlay_supported,
+        "root_overlay": root_overlay,
+        "loop_overlay": loop_overlay,
+        "bpf_syscall": ebpf_caps["bpf_syscall"],
+        "ebpf": ebpf_caps,
         "strace": probe_strace_available(),
         "pty": _ensure_devpts_mounted(),
         "nftables": shutil.which("nft") is not None,
         "cgroup_v2": Path("/sys/fs/cgroup/cgroup.controllers").exists(),
+        "mem_total_mb": resources["mem_total_mb"],
+        "mem_available_mb": resources["mem_available_mb"],
+        "disk_free_mb": resources["disk_free_mb"],
+        "tmp_free_mb": resources["tmp_free_mb"],
+        "cpu_count": resources["cpu_count"],
         "user": user_name,
         "sandbox_user": os.environ.get("SANDBOX_USER", "max"),
         "python_version": platform.python_version(),
@@ -47,7 +68,7 @@ def probe_capabilities() -> dict[str, Any]:
     }
 
 
-@dataclass(slots=True)
+@dataclass
 class ServerConfig:
     host: str | None = None
     port: int = 8080
@@ -57,7 +78,10 @@ class ServerConfig:
     allow_proxy_hosts: set[str] | None = None
     allow_private_proxy_ips: bool = False
     prefer_overlayfs: bool = True
+    prefer_root_overlayfs: bool = True
+    prefer_ebpf: bool = True
     prefer_strace: bool = True
+    keepalive_interval_sec: float = 15.0
 
 
 HEALTH_PATHS = frozenset(
@@ -326,6 +350,8 @@ class SandboxHTTPServer:
             max_egress_bytes=max_egress_bytes,
             allow_pnpm_scripts=allow_pnpm_scripts,
             prefer_overlayfs=self.config.prefer_overlayfs,
+            prefer_root_overlayfs=self.config.prefer_root_overlayfs,
+            prefer_ebpf=self.config.prefer_ebpf,
             prefer_strace=self.config.prefer_strace,
             allow_proxy_hosts=self.config.allow_proxy_hosts,
             allow_private_proxy_ips=self.config.allow_private_proxy_ips,
@@ -364,19 +390,52 @@ class SandboxHTTPServer:
         await writer.drain()
 
         client_disconnected = False
+        write_lock = asyncio.Lock()
+        last_write_ts = time.monotonic()
 
         async def _send_sse(event_type: str, payload: dict[str, Any]) -> None:
-            nonlocal client_disconnected
+            nonlocal client_disconnected, last_write_ts
             if client_disconnected:
                 return
             frame = format_sse(event_type, payload).encode("utf-8")
-            try:
-                writer.write(frame)
-                await writer.drain()
-            except (ConnectionResetError, BrokenPipeError, OSError):
-                client_disconnected = True
+            async with write_lock:
+                if client_disconnected:
+                    return
+                try:
+                    writer.write(frame)
+                    await writer.drain()
+                    last_write_ts = time.monotonic()
+                except (ConnectionResetError, BrokenPipeError, OSError):
+                    client_disconnected = True
+
+        async def _keepalive_loop() -> None:
+            nonlocal client_disconnected, last_write_ts
+            interval = float(self.config.keepalive_interval_sec)
+            if interval <= 0:
+                return
+            while not client_disconnected:
+                elapsed = time.monotonic() - last_write_ts
+                sleep_for = max(0.05, interval - elapsed)
+                await asyncio.sleep(sleep_for)
+                if client_disconnected:
+                    break
+                if time.monotonic() - last_write_ts < interval:
+                    continue
+                async with write_lock:
+                    if client_disconnected:
+                        break
+                    try:
+                        writer.write(b": keepalive\n\n")
+                        await writer.drain()
+                        last_write_ts = time.monotonic()
+                    except (ConnectionResetError, BrokenPipeError, OSError):
+                        client_disconnected = True
+                        break
 
         self._active_runs += 1
+        keepalive_task: asyncio.Task[None] | None = None
+        if self.config.keepalive_interval_sec > 0:
+            keepalive_task = asyncio.create_task(_keepalive_loop())
         runner = SandboxRunner(config=run_cfg, on_event=_send_sse)
         try:
             await runner.run()
@@ -389,6 +448,12 @@ class SandboxHTTPServer:
             )
             await _send_sse(etype, err_payload)
         finally:
+            if keepalive_task is not None:
+                keepalive_task.cancel()
+                try:
+                    await keepalive_task
+                except (asyncio.CancelledError, Exception):
+                    pass
             self._active_runs = max(0, self._active_runs - 1)
             if self.config.single_run_exit:
                 loop = asyncio.get_running_loop()
